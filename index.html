@@ -870,6 +870,12 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .expand-ov b{font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 @keyframes ham{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(20deg)}}
 .np-pics img[src*="f_"]{object-fit:contain;background:#E9E2D2;filter:grayscale(1) contrast(1.1) sepia(.25)}
+
+.np-praise{border:2px solid #B7322B;background:#FFF6F2;padding:7px 8px;margin:2px 0 10px}
+.np-praise-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed #B7322B;padding-bottom:3px;margin-bottom:4px}
+.np-praise-h b{font-size:13px;color:#B7322B}.np-praise-h span{font-size:9.5px;font-style:italic;color:#5A5244}
+.np-praise-it{padding:3px 0;border-bottom:1px dotted rgba(43,38,30,.35)}.np-praise-it:last-child{border-bottom:0}
+.np-praise-it small{font-size:10px;font-weight:800;color:#8E2A22}.np-praise-it p{margin:1px 0 0;font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1007,7 +1013,7 @@ const DAYS={
  '1121':{place:'cafe',name:'카페',title:'오늘의 음료 한 잔',ev:'drink',icon:'dk_latte',desc:'카페 오픈! ☕ 눈송이로 음료 한 잔 사 마셔.\n오늘 주문하면 포춘쿠키가 같이 나온대.\n(카페는 내일부터도 계속 열려 있어!)'},
  '1122':{place:'houses',name:'친구네 집',title:'친구 집 도장깨기',ev:'visitall',icon:'u_i_heart',desc:'숙소동 Broadway 한 바퀴 🏘️\n친구 5명 집에 전부 놀러 가서 하트 💗 날리기!\n(하트 누를 때마다 몇 집 남았는지 알려줘)'},
  '1123':{place:'diner',name:'식당',title:'밥은 먹고 다니냐',ev:'eat',icon:'dn_jjigae',desc:'식당 오픈! 🍲 먹고 싶은 메뉴 하나 시켜서 싹싹 비워.\n다 먹고 나면… 접시 밑을 꼭 확인해 👀'},
- '1124':{place:'pub',name:'펍',title:'친구 1명이랑 짠!',ev:'cheers',icon:'d_beer',desc:'오늘은 펍에서 건배하는 날 🍻\n자리 잡고 술 시킨 다음, 친구랑 「짠」 하기.'},
+ '1124':{place:'daily',name:'신문 가판대',title:'마니또 칭찬 제보',ev:'praise',icon:'po_env',desc:'신문 가판대에서 마니또한테 하는 칭찬 한 줄 제보하기 💌\n내일 신문에 익명으로 실려! (누가 썼는지는 비밀)'},
  '1125':{place:'writers',name:'회의실',title:'12.19 파티 구성 회의',ev:'vote',icon:'w_board',desc:'파티는 우리가 정한다! 🗳️\n회의실 화이트보드에서 드레스코드·음식·선물 교환·2차를 투표해줘.\n결과는 화이트보드에 실시간으로 붙어.'},
  '1126':{place:'tram',name:'트램 정류장',title:'트램 타고 마을 한 바퀴',ev:'tram',icon:'p_tram',desc:'정류장에서 트램을 불러봐 🚋\n멈춰 서면 타고 마을 한 바퀴!'},
  '1127':{place:'flower',name:'꽃집',title:'꽃 배달 왔어요',ev:'bouquet',icon:'v_flower',desc:'꽃 3송이로 친구마다 꽃다발 만들고 카드 꽂기 💐\n주머니에 넣어서 친구네 우체통에 넣고 와.\n받은 꽃은 우리 집 우체통에서 꺼내서 방 화병에 꽂을 수 있어.'},
@@ -2715,7 +2721,9 @@ async function paperInputs(k){const y=prevDay(k);const res=residents().map(([u,p
   let chat=[];try{if(S.db&&!S.solo){const q=await S.db.collection(NS+'pubchat').orderBy('ts','desc').limit(300).get();chat=q.docs.map(d=>d.data()).filter(m=>m&&m.day===y&&!m.sys&&m.t).map(m=>({uid:m.uid,name:m.name,t:m.t,ts:m.ts,day:m.day}));}else chat=(S.chat||[]).filter(m=>m.day===y&&!m.sys);}catch(e){}
   let oi=null;try{if(S.db&&!S.solo&&!isTest()){const s=await S.db.doc(NS+'meta/oimarket').get();oi=s.exists?s.data():null;}else oi=S._oiLocal||null;}catch(e){}
   if(oi&&oi.list)oi={list:oi.list.map(x=>({st:x.st,sts:x.sts,sn:x.sn,bn:x.bn,p:x.p,k:x.k,it:x.it?{k:x.it.k,f:x.it.f,t:x.it.t}:undefined}))};
-  return {res,chat,oi,tipTs:null};}
+  let praise=[];try{if(S.db&&!S.solo&&!isTest()){const sn=await Promise.all(res.map(([u])=>S.db.doc(NS+'meta/praise_'+y+'_'+u).get().catch(()=>null)));sn.forEach(s=>{if(s&&s.exists)(s.data().list||[]).forEach(x=>praise.push({to:x.to,t:x.t,ts:x.ts}));});}else praise=((S._praiseLocal||{})[y])||[];}catch(e){}
+  praise.sort((a,b)=>a.ts-b.ts);
+  return {res,chat,oi,tipTs:null,praise};}
 async function makePaper(k){const y=prevDay(k);const doc0=await paperDoc(k)||{};const IN=doc0.snap||await paperInputs(k);const res=IN.res;const P_={k,y,no:dailyNo(k),inputs:IN,frozen:!!doc0.snap};const name=([u,p])=>p.name||'소녀';
   const L=(p,f)=>(p.log&&p.log[y]&&p.log[y][f])||0;
   const att=res.filter(([u,p])=>L(p,'att')||(p.att&&(p.att.last===y||(p.att.last===k&&p.att.n>=2))));
@@ -2855,7 +2863,8 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
   const usedTs=new Set(((sc&&sc.pics)||[]).map(x=>x.ts));const lt=p.tips.filter(t=>!usedTs.has(t.ts));const tips=lt.length?lt.slice(0,4).map(t=>h('div',{class:'np-tip'},t.img?h('img',{src:t.img,alt:'제보 사진'}):null,h('p',{text:'"'+t.t+'"'}),h('small',{text:'— 익명의 제보자'}))):[h('p',{class:'np-body dim',text:(sc?'오늘의 제보는 1면 특종으로 실렸다. ':'')+'가판대에서 익명 제보를 받고 있다. 사진도 환영. 제보는 다음 날 신문에 실린다.'})];
   const c4=[art(hd('LETTERS · 익명 제보'),...tips),art(hd('HOROSCOPE · 오늘의 운세'),(()=>{const F=FORTUNE.slice().sort(()=>R()-.5);return npList(p.res.map((r,i)=>nm(r)+': '+F[i%F.length]));})()),art(hd('WEATHER · 날씨'),h('p',{class:'np-body',text:wx[0]+' '+(lv>.7?'함박눈. 눈사람 만들기 딱 좋은 날':lv>.3?'눈발 날림. 목도리 필수':lv>0?'첫눈 예감. 하늘 자주 볼 것':'맑고 쌀쌀. 따뜻하게 입자')}))];
   const ad=ADS.slice().sort(()=>R()-.5).slice(0,4);
-  pages.push([run(3),flag('Opinion & Life','오피니언 · 생활'),hd('QUOTE OF THE DAY · 어제의 명대사'),q,h('div',{class:'np-cols'},c4),h('div',{class:'np-cls'},h('div',{class:'np-cls-h',text:'CLASSIFIEDS · 광고'}),h('div',{class:'np-ads'},ad.map(a=>h('div',{class:'np-ad'},h('b',{text:a[0]}),h('span',{text:a[1]}))))),h('div',{class:'np-end',text:'— 30 —'})]);
+  const PR=(p.inputs&&p.inputs.praise)||[];const prEl=PR.length&&p.k>'1118'?h('div',{class:'np-praise'},h('div',{class:'np-praise-h'},h('b',{text:'💌 익명의 칭찬'}),h('span',{text:'마니또가 전하는 한마디'})),PR.map(x=>h('div',{class:'np-praise-it'},h('small',{text:'To. '+(((p.res.find(r=>r[0]===x.to)||[])[1]||{}).name||'누군가')}),h('p',{text:'"'+x.t+'"'})))):null;
+  pages.push([run(3),flag('Opinion & Life','오피니언 · 생활'),hd('QUOTE OF THE DAY · 어제의 명대사'),q,prEl,h('div',{class:'np-cols'},c4),h('div',{class:'np-cls'},h('div',{class:'np-cls-h',text:'CLASSIFIEDS · 광고'}),h('div',{class:'np-ads'},ad.map(a=>h('div',{class:'np-ad'},h('b',{text:a[0]}),h('span',{text:a[1]}))))),h('div',{class:'np-end',text:'— 30 —'})]);
   if(ARR.length&&p.k>'1118'){const dt=new Date(2026,+p.k.slice(0,2)-1,+p.k.slice(2));const W='일월화수목금토'[dt.getDay()];
     pages.push([run(4),h('div',{class:'np-ad5'},h('div',{class:'ad5-top',text:'ADVERTISEMENT'}),h('div',{class:'ad5-hd'},h('b',{text:'NEW ARRIVALS'}),h('span',{text:'신상 가구 입고!'})),
       h('div',{class:'ad5-date',text:fmt(p.k)+'('+W+') 오늘부터 · 방 단장하기에서 만나요'}),
@@ -2900,9 +2909,17 @@ function paperOwned(k){return isAdmin()||k<PAPER_PAID_FROM||(S.me&&(S.me.papers|
 function readPaper(k){if(paperOwned(k)){openPaper(k);return;}const c=S.me.coins||0;
   modal([h('div',{style:{textAlign:'center'}},h('div',{style:{fontSize:'44px'},text:'📰'}),h('h2',{text:'빌리지 데일리 No.'+dailyNo(k)}),h('p',{class:'small',text:fmt(k)+' 신문 · 한 번 사면 계속 볼 수 있어'})),
     h('button',{class:'btn-g',disabled:c<PAPER_PRICE,style:{width:'100%',height:'50px',fontSize:'16px'},onclick:async()=>{if((S.me.coins||0)<PAPER_PRICE){toast('눈송이가 모자라… 알바하고 와! 🥲');return;}const ps=(S.me.papers||[]).concat([k]).slice(-40);const ok=await saveMe({coins:(S.me.coins||0)-PAPER_PRICE,papers:ps});if(!ok)return;refreshCoins&&refreshCoins();sfx('paper');closeModal();openPaper(k);},text:c<PAPER_PRICE?'눈송이가 모자라 🥲':'❄ '+PAPER_PRICE+' 내고 사기'})]);}
+async function openPraise(){const t=await maniTarget();if(!t)return;const p=S.profiles[t]||{};const k=todayKey();
+  composeText('💌 마니또 칭찬 제보','To. '+(p.name||'마니또')+' — 칭찬 한 줄 (내일 신문에 익명으로 실려)',60,async m=>{m=String(m||'').trim();if(!m)return;
+    const ref=S.db&&!S.solo&&!isTest()?S.db.doc(NS+'meta/praise_'+k+'_'+myId()):null;let list=[];
+    if(ref){try{const s=await ref.get();list=(s.exists&&s.data().list)||[];}catch(e){}}else list=((S._praiseLocal||{})[k])||[];
+    if(list.length>=3){toast('칭찬은 하루 3개까지!');return;}list=list.concat([{to:t,t:m,ts:Date.now()}]);
+    if(ref){try{await ref.set({list});}catch(e){toast('제보 실패… 다시 해줘');return;}}else{S._praiseLocal=S._praiseLocal||{};S._praiseLocal[k]=list;}
+    closeModal();sfx('paper');toast('💌 제보 완료! 내일 신문에 익명으로 실려');missionEvent('praise');});}
 async function openStand(){const k=todayKey();const pub=k>=DAILY_START&&k<=realKey();const btn=(t,f,c)=>h('button',{class:c||'btn-c',style:{width:'100%',height:'48px',marginTop:'8px',fontSize:'15px'},onclick:f,text:t});const items=[];
   items.push(h('div',{style:{textAlign:'center'}},h('img',{src:IMG('v_newsstand'),alt:'',style:{width:'110px'}}),h('h2',{text:'📰 빌리지 데일리 가판대'}),h('p',{class:'small',text:k<DAILY_START?'창간호는 11.18에 나와요!':pub?'오늘 신문 나왔어요! 따끈따끈 🔥':'오늘 신문은 아직 인쇄 중… 🖨️'})));
   if(pub)items.push(btn('📰 오늘 신문 '+(paperOwned(k)?'보기':'사기 · ❄'+PAPER_PRICE)+' (No.'+dailyNo(k)+')',()=>readPaper(k),'btn-g'));
+  if(k>='1124')items.push(btn('💌 마니또 칭찬 제보',()=>{closeModal();openPraise();},k==='1124'?'btn-g':'btn-c'));
   items.push(btn('🗂️ 지난 신문',openArchive));
   items.push(btn('📮 익명 제보하기',openTip));
   modal(items);}
@@ -2974,12 +2991,12 @@ async function boot(){app.innerHTML='';app.appendChild(h('div',{style:{position:
     room.on('act',m=>{if(m.isMe&&m.sameTab)return;const d=m.data||{};if(!d||d.scene!==sceneId())return;
       if(d.k==='drink')drinkAnim(m.peer,d.d);else if(d.k==='eat'&&ANJU[d.d])eatAnim(m.peer,d.d);else if(d.k==='pour'&&d.d&&d.d.seat)pourAnim2(m.peer,d.d.seat,d.d.d==='soju'?'soju':'beer');else if(ACT_FX[d.k])ACT_FX[d.k](m.peer,d.d);},()=>{});
     room.on('bell',m=>{if(m.isMe&&m.sameTab)return;bellBanner(m.data&&m.data.name);},()=>{});}}
-if(location.protocol==='file:'||location.hostname==='localhost')window.__pv={visitHeart:(o)=>visitHeart(o),paperInputs:(k)=>paperInputs(k),openPocket:()=>openPocket(),openOi:(t)=>openOi(t),oiSettle:()=>{S._oiSet=0;return oiSettle();},enterRoom:(o)=>enterRoom(o),missionEvent:(e)=>missionEvent(e),jobForce:(t)=>{JOB_MAP[todayKey()]=t;},enterPub:()=>enterPub(),enterWriters:()=>enterWriters(),findPath:(a,b,c,d)=>findPath(a,b,c,d),jobVis:()=>jobVis(),S,P,openPaper,openStand,openTip,openTipBox,publishPaper,tramHit,startJob,jobTick,openJob,checkAttendance,blockRects,openSay,updateOnline:()=>updateOnline(),adminMenu,setMode,bqEl,manittoOf:(u)=>manittoOf(u),saveMe:(x)=>saveMe(x),sendThing:(a,b,c)=>sendThing(a,b,c),mailCount:()=>mailCount(),myId:()=>myId(),pocketDetail,photoPick,openPocket2:()=>openPocket(),buildSnowman,openSay,syncPeers,peersInScene,sceneId,eveWait,letterFlow,wallPut,placeAtDoor,maniPost,viewThing,thSit,thSeats,thCamStart,thStageUp,thPerform,openPocket,bouquetFlow,certFlow,invAdd,enterRoom:(u)=>enterRoom(u),wTake,sitDown,lightCheer,toss,enterPub:()=>enterPub(),enterWriters:()=>enterWriters(),goTo:(x,y)=>goTo(x,y),enterGallery,enterPolice,enterStudio,rankFlow,caseFlow,runwayFlow,partyFlow,enterFlower,enterPost,enterGift,enterBooks,enterClinic,enterTownhall,openMailbox,quizWrite,quizShelf,giftFlow,clinicFlow,callTram,rideTram,treeLighting,enterTheater,enterCarousel,enterCafe,enterDiner,openBoardUI,openVote,enterVillage,openCafeMenu,openDinerMenu,buyDrink,orderFood,crackCookie,showOpening,showInvite,showCreate,showTicket,showGuide,playCut,arrive,get SC(){return SC},sitDown,leaveSeat,wTake,startHang,hangTap,completeDay};
+if(location.protocol==='file:'||location.hostname==='localhost')window.__pv={openStand:()=>openStand(),visitHeart:(o)=>visitHeart(o),paperInputs:(k)=>paperInputs(k),openPocket:()=>openPocket(),openOi:(t)=>openOi(t),oiSettle:()=>{S._oiSet=0;return oiSettle();},enterRoom:(o)=>enterRoom(o),missionEvent:(e)=>missionEvent(e),jobForce:(t)=>{JOB_MAP[todayKey()]=t;},enterPub:()=>enterPub(),enterWriters:()=>enterWriters(),findPath:(a,b,c,d)=>findPath(a,b,c,d),jobVis:()=>jobVis(),S,P,openPaper,openStand,openTip,openTipBox,publishPaper,tramHit,startJob,jobTick,openJob,checkAttendance,blockRects,openSay,updateOnline:()=>updateOnline(),adminMenu,setMode,bqEl,manittoOf:(u)=>manittoOf(u),saveMe:(x)=>saveMe(x),sendThing:(a,b,c)=>sendThing(a,b,c),mailCount:()=>mailCount(),myId:()=>myId(),pocketDetail,photoPick,openPocket2:()=>openPocket(),buildSnowman,openSay,syncPeers,peersInScene,sceneId,eveWait,letterFlow,wallPut,placeAtDoor,maniPost,viewThing,thSit,thSeats,thCamStart,thStageUp,thPerform,openPocket,bouquetFlow,certFlow,invAdd,enterRoom:(u)=>enterRoom(u),wTake,sitDown,lightCheer,toss,enterPub:()=>enterPub(),enterWriters:()=>enterWriters(),goTo:(x,y)=>goTo(x,y),enterGallery,enterPolice,enterStudio,rankFlow,caseFlow,runwayFlow,partyFlow,enterFlower,enterPost,enterGift,enterBooks,enterClinic,enterTownhall,openMailbox,quizWrite,quizShelf,giftFlow,clinicFlow,callTram,rideTram,treeLighting,enterTheater,enterCarousel,enterCafe,enterDiner,openBoardUI,openVote,enterVillage,openCafeMenu,openDinerMenu,buyDrink,orderFood,crackCookie,showOpening,showInvite,showCreate,showTicket,showGuide,playCut,arrive,get SC(){return SC},sitDown,leaveSeat,wTake,startHang,hangTap,completeDay};
 boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1795361910';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1795362415';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
