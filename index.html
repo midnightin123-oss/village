@@ -847,6 +847,21 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .oi-step:disabled{opacity:.3}
 .oi-val{min-width:90px;text-align:center;font-size:24px;color:#3E8E41}
 .chip.oi{background:#F1FAEC;border-color:#3E8E41;color:#2F6E33}
+
+.badge.new{background:#E8452E;color:#fff}
+.np-ad5{border:3px double var(--rule);padding:10px 8px;margin-top:8px;background:repeating-linear-gradient(45deg,rgba(232,69,46,.05) 0 10px,transparent 10px 20px)}
+.ad5-top{text-align:center;font-family:'Playfair Display',Georgia,serif;font-size:8px;letter-spacing:.35em;color:#5A5244;margin-bottom:4px}
+.ad5-hd{text-align:center;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);padding:6px 0;margin-bottom:5px}
+.ad5-hd b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-style:italic;font-size:30px;line-height:1;color:#B7322B}
+.ad5-hd span{display:block;font-size:17px;font-weight:800;margin-top:3px}
+.ad5-date{text-align:center;font-size:11px;font-weight:700;background:var(--ink);color:var(--paper);padding:3px 0;margin-bottom:8px}
+.ad5-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ad5-it{position:relative;border:1.5px solid var(--rule);background:#FFFBF0;padding:6px 4px 5px;text-align:center}
+.ad5-it i{position:absolute;top:3px;left:3px;font-style:normal;font-size:8px;font-weight:900;background:#E8452E;color:#fff;padding:1px 4px;transform:rotate(-8deg)}
+.ad5-it img{height:62px;max-width:92%;object-fit:contain;display:block;margin:2px auto 3px}
+.ad5-it b{display:block;font-size:11.5px}.ad5-it span{font-size:12px;font-weight:800;color:#B7322B}
+.ad5-ft{text-align:center;margin-top:9px;border-top:1px solid var(--rule);padding-top:6px}
+.ad5-ft b{display:block;font-family:'Nanum Myeongjo',serif;font-size:15px;font-weight:800}.ad5-ft span{display:block;font-size:11px}.ad5-ft small{display:block;font-size:9px;color:#5A5244;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1041,13 +1056,16 @@ const FURN={
  sofa:['소파',16,0,96,.774,'floor',48],coffeetable:['티테이블',8,0,50,.941,'floor',36],wardrobe:['옷장',14,0,66,1.31,'floor',36],kitchen:['주방',18,0,90,1.116,'floor',40],
  fireplace:['벽난로',20,0,72,1.133,'floor',36],tv:['TV',12,0,50,1.278,'floor',32],dining:['식탁',14,0,84,.796,'floor',48],cushion:['방석',4,0,34,.812,'flat'],
  record:['턴테이블',10,0,44,1.14,'floor',34],mat:['현관 매트',3,0,60,.574,'flat'],
- window:['창문',6,0,58,.919,'wall'],frame:['액자',4,0,58,1.087,'wall'],fairy:['꼬마전구',6,0,110,.417,'wall'],
+ window:['창문',6,0,58,.919,'wall'],frame:['액자',4,0,58,1.087,'wall'],kotatsu:['귤 코타츠',18,0,90,.722,'floor',40],bear:['대형 곰인형',10,0,60,1.198,'floor',26],monstera:['몬스테라 화분',9,0,46,1.503,'floor',18],projector:['빔프로젝터 스크린',14,0,110,.685,'wall'],fairy:['꼬마전구',6,0,110,.417,'wall'],
  xtree:['미니 트리',0,'1210',46,1.456,'floor',24],wreathdoor:['리스 문',0,'1210',50,1.319,'wall'],
- x_tree:['크리스마스 트리',0,'1210',64,1.371,'floor',28],x_fire:['벽난로 (X-mas)',0,'1210',80,.979,'floor',36],x_gifts:['선물 더미',0,'1210',54,.914,'floor',24],x_window:['눈 오는 창문',0,'1210',60,.927,'wall'],x_lights:['전구 가랜드',0,'1210',100,.347,'wall'],x_wreath:['리스',0,'1210',40,1.036,'wall'],x_chair:['체크 안락의자',0,'1210',56,.943,'floor',34],x_ginger:['진저브레드 하우스',0,'1210',40,1.15,'floor',20],x_nut:['호두까기 인형',0,'1210',24,2.319,'floor',12],x_globe:['스노우볼',0,'1210',32,1.252,'floor',14],x_mistle:['겨우살이',0,'1210',34,1.182,'wall'],x_rug:['눈꽃 러그',0,'1210',110,.574,'flat']};
+ x_tree:['크리스마스 트리',0,'1210',64,1.371,'floor',28],x_fire:['벽난로 (X-mas)',0,'1210',80,.979,'floor',36],x_gifts:['선물 더미',0,'1210',54,.914,'floor',24],x_window:['눈 오는 창문',0,'1210',60,.927,'wall'],x_lights:['전구 가랜드',8,0,100,.347,'wall'],x_wreath:['리스',0,'1210',40,1.036,'wall'],x_chair:['체크 안락의자',16,0,56,.943,'floor',34],x_ginger:['진저브레드 하우스',0,'1210',40,1.15,'floor',20],x_nut:['호두까기 인형',0,'1210',24,2.319,'floor',12],x_globe:['스노우볼',8,0,32,1.252,'floor',14],x_mistle:['겨우살이',0,'1210',34,1.182,'wall'],x_rug:['눈꽃 러그',10,0,110,.574,'flat']};
 const WALLS={stripe:'줄무늬',flower:'꽃무늬',brick:'벽돌',xred:'홀리 레드',xstripe:'진저 스트라이프'},FLOORS={wood:'원목',checker:'체크 타일',xplaid:'타탄 카펫',xparquet:'스노우 파케이'};
 const XWF={xred:1,xstripe:1,xplaid:1,xparquet:1};const XUNLOCK='1210';
 // 크리스마스 한정: 날짜를 적으면 그날부터 방 단장하기에 보임 (안 적으면 XUNLOCK부터)
 const XOPEN={};
+// 신상품 입고일 (그 전엔 숨김, 입고 후 3일간 NEW)
+const NEW_IN={kotatsu:'1123',bear:'1123',monstera:'1123',projector:'1123',x_chair:'1123',x_globe:'1123',x_rug:'1123',x_lights:'1123'};
+function newDays(k){const d=NEW_IN[k];if(!d)return -1;const a=new Date(2026,+d.slice(0,2)-1,+d.slice(2)),b=new Date(2026,+todayKey().slice(0,2)-1,+todayKey().slice(2));return Math.round((b-a)/864e5);}
 function xShown(k){return todayKey()>=(XOPEN[k]||XUNLOCK);}
 
 // ================= STATE =================
@@ -2058,11 +2076,11 @@ function editPanel(items,redraw,owner){let tab=editPanel.tab||'furn';
       h('div',{class:'xsw',style:{width:'60px',height:'44px',borderRadius:'8px',border:'2px solid #5A3A22',backgroundImage:'url('+IMG('t_'+k)+')',backgroundSize:'60px'}}),h('span',{style:{fontSize:'11px'},text:xl?'🎄 '+fmt(XUNLOCK)+' 공개':(XWF[k]?'🎄 ':'')+opts[k]})));}
     wrap.appendChild(g);}
   else{const shop=h('div',{class:'shop'});
-    const _reg=Object.keys(FURN).filter(k=>!FURN[k][2]);for(const k in FURN){const f=FURN[k];const [n,price,unlock]=f;const preL=!unlock&&todayKey()<'1119'&&_reg.indexOf(k)%2===1;if(preL){shop.appendChild(h('button',{disabled:true},h('span',{class:'badge',text:'11.19 입고'}),h('img',{class:'it xsil',src:IMG('f_'+k),alt:''}),h('span',{text:n}),h('span',{class:'small',style:{fontSize:'9px'},text:'정식 오픈 때 입고'})));continue;}if(unlock&&!xShown(k))continue;const locked=unlock&&todayKey()<unlock;
+    const _reg=Object.keys(FURN).filter(k=>!FURN[k][2]);for(const k in FURN){const f=FURN[k];const [n,price,unlock]=f;const preL=!unlock&&todayKey()<'1119'&&_reg.indexOf(k)%2===1;if(preL){shop.appendChild(h('button',{disabled:true},h('span',{class:'badge',text:'11.19 입고'}),h('img',{class:'it xsil',src:IMG('f_'+k),alt:''}),h('span',{text:n}),h('span',{class:'small',style:{fontSize:'9px'},text:'정식 오픈 때 입고'})));continue;}if(unlock&&!xShown(k))continue;if(NEW_IN[k]&&todayKey()<NEW_IN[k])continue;const locked=unlock&&todayKey()<unlock;const isNew=newDays(k)>=0&&newDays(k)<3;
       shop.appendChild(h('button',{disabled:locked||(!unlock&&(S.me.coins||0)<price),onclick:()=>{if(items.length>=24){toast('가구는 24개까지!');return;}
         const wall=f[5]==='wall';items.push({k,x:Math.round(80+Math.random()*360),y:wall?100:Math.round(ROOM.wallH+60+Math.random()*180)});S.sel=items.length-1;track('furn');
         S.me.room=Object.assign({},S.me.room||{},{items:items.map(x=>Object.assign({},x))});saveMe({room:S.me.room,coins:(S.me.coins||0)-(unlock?0:price)}).then(()=>missionEvent('furn'));redraw();refreshCoins();wrap.replaceWith(editPanel(items,redraw,owner));}},
-        unlock?h('span',{class:'badge',text:fmt(unlock)+(locked?' 공개':' 보상')}):null,h('img',{class:'it'+(locked?' xsil':''),src:IMG('f_'+k),alt:''}),h('span',{text:locked?'??? (크리스마스 한정)':n}),
+        unlock?h('span',{class:'badge',text:fmt(unlock)+(locked?' 공개':' 보상')}):isNew?h('span',{class:'badge new',text:'NEW'}):null,h('img',{class:'it'+(locked?' xsil':''),src:IMG('f_'+k),alt:''}),h('span',{text:locked?'??? (크리스마스 한정)':n}),
         unlock?h('span',{class:'small',style:{fontSize:'9px'},text:'미션 한정'}):h('span',{style:{display:'flex',alignItems:'center',gap:'2px',fontWeight:'700',fontSize:'11px'}},h('img',{src:IMG('u_coin'),alt:'',style:{width:'14px'}}),String(price))));}
     const sel=S.sel!=null&&items[S.sel];
     wrap.appendChild(h('div',{style:{display:'flex',alignItems:'center',gap:'6px',marginBottom:'10px'}},h('span',{class:'small',text:sel?'선택: '+FURN[sel.k][0]+' · 끌어서 옮기기':'가구를 사서 끌어다 놓아요'}),
@@ -2717,7 +2735,7 @@ function npFonts(){if(document.getElementById('npfont'))return;const l=document.
 async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{class:'np-loading',text:'📰 윤전기 돌리는 중…'});modal([loading]);
   const p=await makePaper(k);if(!opt.preview&&!p.frozen&&p.k<=realKey()&&!isTest()&&S.db&&!S.solo){(async()=>{try{const c=await S.db.doc(NS+'meta/daily_'+p.k).get();const cd=c.exists?c.data():null;if(cd&&cd.snap)return;await publishPaper(p.k,{snap:p.inputs});}catch(e){}})();}const nm=([u,q])=>q.name||'소녀';const y=p.y;const R=p.R;const fy=fmt(y);
   const lv=snowLevel();const wx=lv>.7?['☃️','함박눈']:lv>.3?['❄️','눈발']:lv>0?['🌨️','첫눈 예감']:['🍂','맑고 쌀쌀'];
-  const SEC=[['A1','1면'],['A2','마을'],['A3','사건·경제'],['A4','오피니언·생활']];
+  const SEC=[['A1','1면'],['A2','마을'],['A3','사건·경제'],['A4','오피니언·생활']];const ARR=Object.keys(NEW_IN).filter(x=>NEW_IN[x]===p.k&&FURN[x]);if(ARR.length&&p.k>'1118')SEC.push(['A5','광고']);
   const run=i=>h('div',{class:'np-run'},h('span',{text:SEC[i][0]}),h('b',{text:'The Village Daily'}),h('span',{text:enDate(p.k,true)}));
   const flag=(en,kr)=>h('div',{class:'np-flag'},h('div',{class:'np-flag-en',text:en}),h('div',{class:'np-flag-kr',text:kr}));
   const hd=(t,c)=>h('h3',{class:'np-h3'+(c?' '+c:''),text:t});
@@ -2816,6 +2834,11 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
   const c4=[art(hd('LETTERS · 익명 제보'),...tips),art(hd('HOROSCOPE · 오늘의 운세'),(()=>{const F=FORTUNE.slice().sort(()=>R()-.5);return npList(p.res.map((r,i)=>nm(r)+': '+F[i%F.length]));})()),art(hd('WEATHER · 날씨'),h('p',{class:'np-body',text:wx[0]+' '+(lv>.7?'함박눈. 눈사람 만들기 딱 좋은 날':lv>.3?'눈발 날림. 목도리 필수':lv>0?'첫눈 예감. 하늘 자주 볼 것':'맑고 쌀쌀. 따뜻하게 입자')}))];
   const ad=ADS.slice().sort(()=>R()-.5).slice(0,4);
   pages.push([run(3),flag('Opinion & Life','오피니언 · 생활'),hd('QUOTE OF THE DAY · 어제의 명대사'),q,h('div',{class:'np-cols'},c4),h('div',{class:'np-cls'},h('div',{class:'np-cls-h',text:'CLASSIFIEDS · 광고'}),h('div',{class:'np-ads'},ad.map(a=>h('div',{class:'np-ad'},h('b',{text:a[0]}),h('span',{text:a[1]}))))),h('div',{class:'np-end',text:'— 30 —'})]);
+  if(ARR.length&&p.k>'1118'){const dt=new Date(2026,+p.k.slice(0,2)-1,+p.k.slice(2));const W='일월화수목금토'[dt.getDay()];
+    pages.push([run(4),h('div',{class:'np-ad5'},h('div',{class:'ad5-top',text:'ADVERTISEMENT'}),h('div',{class:'ad5-hd'},h('b',{text:'NEW ARRIVALS'}),h('span',{text:'신상 가구 입고!'})),
+      h('div',{class:'ad5-date',text:fmt(p.k)+'('+W+') 오늘부터 · 방 단장하기에서 만나요'}),
+      h('div',{class:'ad5-grid'},ARR.map(x=>h('div',{class:'ad5-it'},h('i',{text:'NEW'}),h('img',{src:IMG('f_'+x),alt:''}),h('b',{text:FURN[x][0]}),h('span',{text:'❄ '+FURN[x][1]})))),
+      h('div',{class:'ad5-ft'},h('b',{text:'빌리지 가구점'}),h('span',{text:'추운 겨울, 방에 온기를 들이세요 🧡'}),h('small',{text:'※ 신문 보고 왔다고 하면… 아무 혜택 없습니다'})))]);}
   // ── BOOK (page flip)
   const N=pages.length;let cur=0,busy=false;
   const leaves=pages.map((c,i)=>{const sc=h('div',{class:'np-scroll'},c);const lf=h('div',{class:'np-leaf'+(i===0?' front':'')},sc,h('div',{class:'np-shade'}),i<N-1?h('button',{class:'np-curl','aria-label':'다음 면',onclick:()=>go(cur+1)}):null);lf.style.zIndex=N-i;lf._sc=sc;return lf;});
@@ -2934,7 +2957,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1795271264';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1795347929';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
