@@ -880,6 +880,8 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .np-pics.n3{grid-template-columns:1fr 1fr 1fr}.np-pics.n3 img{aspect-ratio:3/4}.np-pics.n3 figcaption{font-size:8.5px}
 
 .np-ed-phs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.np-ed-ph{width:64px;height:64px;object-fit:cover;border:3px solid transparent;border-radius:6px;cursor:pointer;opacity:.6}.np-ed-ph.on{border-color:#e0a030;opacity:1}
+
+.card-note{background:#FFF4D6;border:2px dashed #D9A441;border-radius:12px;padding:10px 12px;margin:0 0 10px;text-align:center;line-height:1.5}.card-note b{display:block;color:#8A3B12;font-size:14px}.card-note span{font-size:13px}
 </style>
 </head>
 <body>
@@ -1022,7 +1024,7 @@ const DAYS={
  '1126':{place:'tram',name:'트램 정류장',title:'트램 타고 마을 한 바퀴',ev:'tram',icon:'p_tram',desc:'정류장에서 트램을 불러봐 🚋\n멈춰 서면 타고 마을 한 바퀴!'},
  '1127':{place:'flower',name:'꽃집',title:'꽃 배달 왔어요',ev:'bouquet',icon:'v_flower',desc:'꽃 3송이로 친구마다 꽃다발 만들고 카드 꽂기 💐\n주머니에 넣어서 친구네 우체통에 넣고 와.\n받은 꽃은 우리 집 우체통에서 꺼내서 방 화병에 꽂을 수 있어.'},
  '1128':{place:'houses',name:'마니또네 집',title:'마니또 방에 몰래 메모',ev:'manimemo',icon:'bd_y',desc:'쉿… 🤫 마니또네 방에 몰래 들어가서 벽에 메모 한 장 붙이고 오기.\n누가 붙였는지는 비밀!'},
- '1129':{place:'post',name:'우체국',title:'크리스마스 카드 쓰기',ev:'cards',icon:'u_envelope',desc:'모두에게 카드를 써서 부쳐 💌\n12.19 파티 날 각자 집에 도착해. 그날 다 같이 열어보자!'},
+ '1129':{place:'post',name:'우체국',title:'크리스마스 카드 쓰기',ev:'cards',icon:'u_envelope',desc:'모두에게 카드를 써서 부쳐 💌\n12.19 저녁 5시에 각자 우체통에 도착해. 그때 다 같이 읽자!'},
  '1130':{place:'writers',name:'회의실',title:'회의실 출근 도장',ev:'work',icon:'w_board',desc:'회의실 내 자리에서 「일하기」 켜기 💻\n오늘은 일하는 척만 해도 인정.'},
  '1201':{place:'books',name:'서점',title:'출제자는 우리',ev:'quiz',icon:'v_books',desc:'책장에 꽂힌 프로젝트7 퀴즈 3문제 맞히기 📚\n내 퀴즈 책도 써서 꽂을 수 있어. 문제 내기는 무제한!'},
  '1202':{place:null,name:'마을',title:'말풍선 5번 띄우기',ev:'chat5',icon:'u_i_chat',desc:'마을에서 수다 떨기 💬 말풍선 5번 띄우면 성공!'},
@@ -1568,7 +1570,8 @@ function enterCafe(){stopLoop();clearPeers();S.scene='cafe';S.arg=null;
   SC={kind:'cafe',stage,world,w:R.W,h:R.H,zoom:1.25,cell:10,speed:120,charH:74,camLift:20,padTop:70,padBottom:110,walkable:R.walk,
     doors:[{x:spot.x,y:spot.y,r:56,label:'☕ 주문하기',act:openCafeMenu},{x:R.exit.x,y:R.exit.y,r:40,label:'밖으로 나가기',act:out}],
     hitTest:(x,y)=>{if(y<230&&y>120&&x>190&&x<410)return {x:spot.x,y:spot.y,then:openCafeMenu};return null;}};
-  hud(out,'카페',todayKey()==='1121'?'오늘은 포춘쿠키 데이 🥠':'언제든 한 잔');tray();bindInput(stage);promptKey='';startLoop();syncPeers();sendPresence();
+  {const _ot=SC.onTick;SC.onTick=dt=>{_ot&&_ot(dt);jobTick();};}
+  hud(out,'카페',todayKey()==='1121'?'오늘은 포춘쿠키 데이 🥠':'언제든 한 잔');tray();bindInput(stage);promptKey='';startLoop();syncPeers();sendPresence();setTimeout(()=>{jobBtn();drawJobItems();bossCheck();},400);
   if(todayKey()==='1121'&&!isDone('1121'))setTimeout(()=>missionCard('1121','☕ 주문하러 가기',()=>goTo(spot.x,spot.y,openCafeMenu)),350);}
 function openCafeMenu(){const coins=(S.me&&S.me.coins)||0;
   modal([h('div',{class:'menu-h'},h('small',{text:'MENU'}),h('h2',{text:'오늘 뭐 마실래?'}),h('div',{class:'small',text:'보유 눈송이 ❄ '+coins})),
@@ -1814,9 +1817,10 @@ function enterPost(){simpleRoom({kind:'post',bid:'post',title:'우체국',sub:'�
   spots:[{x:300,y:252,label:'💌 크리스마스 카드 쓰기',act:cardFlow,hit:[200,120,400,240]},{x:470,y:268,label:'✉️ 편지 부치기 (카드 미션 후 언제든)',act:letterFlow,hit:[440,170,500,240]}]});}
 function letterFlow(){if(!isDone('1129')&&!isAdmin()){toast('💌 카드 미션부터 끝내면 편지를 언제든 부칠 수 있어!');return;}pickFriend('누구에게 편지 쓸까?','편지는 바로 친구네 집 우체통에 도착해 📮',(u,p)=>composeText('✉️ '+p.name+'에게 편지','하고 싶은 말 아무거나 💛',200,async m=>{const sent=JSON.parse(JSON.stringify(S.me.sent||{}));sent.letters=sent.letters||{};sent.letters[u]=(sent.letters[u]||[]).concat([{m,ts:Date.now()}]).slice(-20);const ok=await saveMe({sent});if(ok){closeModal();if(P.el)playAct(P.el,'place',800);sfx('ding');toast('📮 '+p.name+'네 우체통으로 슝!');}}));}
 function letterInbox(){const me=myId();const out=[];for(const [u,p] of residents()){if(u===me)continue;const L=p.sent&&p.sent.letters&&p.sent.letters[me];(L||[]).forEach(x=>out.push({from:u,name:p.name,d:x}));}return out.sort((a,b)=>b.d.ts-a.d.ts);}
-function cardFlow(){pickFriend('누구에게 카드 쓸까?','모두에게 써야 미션 성공! · '+progressTxt('card')+'\n(12.19 파티 날 열려요)',(u,p)=>{const old=sentTo('card',u);
-  composeText('🎄 '+p.name+'에게','올해 고마웠던 거, 하고 싶었던 말…',400,async t=>{const ok=await sendThing('card',u,{m:t,c:1+(hashN(u)%4)});if(!ok)return;closeModal();sfx('ding');toast('📮 부쳤어! 12.19에 도착해요');if(needAll('card'))missionEvent('cards');},
-    h('div',{class:'small',style:{textAlign:'center',marginBottom:'6px'},text:old?'이미 쓴 카드를 고쳐 쓰는 중':'최대 400자'}));},u=>sentTo('card',u));}
+function cardFlow(){pickFriend('누구에게 카드 쓸까?','모두에게 써야 미션 성공! · '+progressTxt('card')+'\n(12.19 저녁 5시 우체통 도착)',(u,p)=>{const old=sentTo('card',u);
+  composeText('🎄 '+p.name+'에게','올해 고마웠던 거, 하고 싶었던 말…',400,async t=>{const ok=await sendThing('card',u,{m:t,c:1+(hashN(u)%4)});if(!ok)return;closeModal();sfx('ding');toast('📮 부쳤어! 12.19 저녁 5시에 도착해요');if(needAll('card'))missionEvent('cards');},
+    h('div',null,h('div',{class:'card-note'},h('b',{text:'🔒 이 카드는 12/19 저녁 5시에 우체통에 도착해.'}),h('span',{text:'그때 다 같이 모여서 읽자! 💌'})),h('div',{class:'small',style:{textAlign:'center',marginBottom:'6px'},text:old?'이미 쓴 카드를 고쳐 쓰는 중':'최대 400자'})));},u=>sentTo('card',u));}
+function cardsOpen(){const d=todayKey();if(d>'1219')return true;if(d<'1219')return false;if(isTest())return true;return new Date(Date.now()+9*3600e3).getUTCHours()>=17;}
 
 // ================= 11/28 · 12/3 · 12/14 MANITTO (anonymous) =================
 async function maniTarget(){const t=await manittoOf(myId());if(!t)toast('마니또는 11.23 식당에서 확인할 수 있어요 🤫');return t;}
@@ -1881,7 +1885,7 @@ function openMailbox(){const day=todayKey();const party=day>='1219';const rows=[
   if(day<'1119')rows.unshift(h('div',{class:'mb-it'},h('img',{src:IMG('po_env'),alt:''}),h('div',{style:{flex:'1'}},h('b',{text:'📢 입주 준비 기간 안내'}),h('p',{text:'매일 자정에 한 곳씩 열려'})),h('button',{class:'chip on',onclick:()=>modal(preContent(day,false)),text:'꺼내 보기'})));
   inbox('rx').forEach(x=>rows.push(h('div',{class:'mb-it'},h('img',{src:IMG('cl_rx'),alt:''}),h('div',null,h('b',{text:x.name+'의 처방전'}),h('p',{text:x.d.m})))));
   if(inbox('award').length)rows.push(h('div',{class:'mb-it'},h('img',{src:IMG('aw_plaque'),alt:''}),h('div',null,h('b',{text:'🏆 상장이 '+inbox('award').length+'장 도착했대'}),h('p',{text:'시계탑 시청에서 받아가!'}))));
-  const cards=inbox('card');if(cards.length)rows.push(h('div',{class:'mb-it'},h('img',{src:IMG('po_env'),alt:''}),h('div',null,h('b',{text:'💌 크리스마스 카드 '+cards.length+'통'}),h('p',{text:party?'파티 날이야! 열어보자':'12.19 파티 날 열 수 있어 (봉인 중)'})),party?h('button',{class:'chip on',onclick:()=>readCards(cards),text:'열기'}):null));
+  const cards=inbox('card');const cOpen=cardsOpen();if(cards.length&&(cOpen||party))rows.push(h('div',{class:'mb-it'},h('img',{src:IMG('po_env'),alt:''}),h('div',null,h('b',{text:cOpen?'💌 크리스마스 카드 '+cards.length+'통 도착!':'💌 크리스마스 카드 배달 중…'}),h('p',{text:cOpen?'다 같이 모였을 때 한 통씩 열어보자':'오늘 저녁 5시에 우체통에 도착해'})),cOpen?h('button',{class:'chip on',onclick:()=>readCards(cards),text:'열기'}):null));
   if(letterInbox().some(x=>(x.d.ts||0)>rl))saveMe({readL:Date.now()});
   modal([h('h2',{style:{textAlign:'center'},text:'📮 우리 집 우체통'}),rows.length?h('div',{class:'mb-list'},rows):h('p',{style:{textAlign:'center',fontSize:'12px'},text:'아직 아무것도 안 왔어. 곧 올 거야 ✉️'})]);}
 function readCards(cards){let i=0;const show=()=>{const x=cards[i];modal([h('div',{class:'xcard'},h('img',{src:IMG('po_card'+(x.d.c||1)),alt:''}),h('small',{text:'From. '+x.name}),h('p',{text:x.d.m})),
@@ -2597,6 +2601,7 @@ const JOBS={deliver:{t:'📰 신문 배달',type:'deliver',sc:'village',d:'오�
  dish:{t:'🧽 펍 설거지',type:'dish',sc:'pub',boss:'설거지가 산더미야 😭 테이블 위 빈 잔 3개만 모아서 박박 닦아줄래?',d:'테이블 위 빈 잔 3개 모아서 싱크대에서 박박 닦아줘!',it:['🍺','🧽','✨'],done:'잔이 반짝반짝! 사장님 감동 🥹'},
  coffee:{t:'☕ 커피 셔틀',type:'coffee',sc:'writers',d:'선배들 주문 메뉴를 확인하고 탕비실에서 챙겨서 갖다드려! 쫄병스낵 시킨 분도 있대',it:['☕','🍿','🥛'],done:'회의실에 평화가 찾아왔다 ☕'},
  phone:{t:'📞 섭외 전화 받기',type:'phone',sc:'writers',d:'회의실 여기저기서 섭외 전화가 울려! 3통 받아줘. 늦으면 끊겨',it:['📞','📞','📞'],done:'섭외 전화 3통 클리어! 오늘도 한 건 했다 📞'},
+ rude:{t:'☕ 카페 카운터 알바',type:'rude',sc:'cafe',boss:'오늘따라 손님들이 좀… 특이해 😇 카운터에서 주문 3개만 받아줄래? 무슨 말을 들어도 웃으면서!',d:'카운터 앞에 온 손님 주문 3개를 받아줘. 센스 있게 대답하면 팁이 붙어',it:['🙋','☕','😇'],done:'진상… 아니 특별한 손님 3명 응대 완료 ☕'},
  trash:{t:'🧹 마을 청소',d:'마을 곳곳에 떨어진 쓰레기 3개를 주워줘!',it:['🥤','🧻','🍌'],done:'마을이 반짝반짝해졌어 ✨'},
   leaves:{t:'🍂 낙엽 쓸기',d:'길에 쌓인 낙엽 더미 3개를 쓸어줘!',it:['🍂','🍁','🍂'],done:'길이 깨끗해졌어 🍂'},
   cat:{t:'🐈 길냥이 밥 주기',d:'배고픈 길고양이 3마리에게 밥을 줘!',it:['🐈','🐈‍⬛','🐈'],done:'냥이들이 배불러서 골골송 😽'},
@@ -2604,10 +2609,19 @@ const JOBS={deliver:{t:'📰 신문 배달',type:'deliver',sc:'village',d:'오�
   bulb:{t:'💡 가로등 점검',d:'깜빡이는 전구 3개를 갈아줘!',it:['💡','💡','💡'],done:'마을 밤길이 환해졌어 💡'},
   orn:{t:'⭐ 장식 줍기',d:'트리에서 떨어진 장식 3개를 찾아줘!',it:['⭐','🔔','🎀'],done:'트리가 다시 완벽해졌어 🎄'},
   snow:{t:'☃️ 눈 치우기',d:'길을 막은 눈더미 3개를 치워줘!',it:['❄️','⛄','❄️'],done:'길이 뻥 뚫렸어 ❄️'}};
-const JOB_MAP={'1116':'trash','1117':'cat','1118':'leaves','1119':'cat','1120':'deliver','1121':'serve','1122':'coffee','1123':'phone','1124':'dish','1125':'mail','1126':'bulb','1127':'orn'};
+const RUDE=[["아아 뜨겁게 주세요.",[["뜨거운 아메리카노 말씀이시죠? ☕","아 맞아요 그거요 ㅎㅎ 센스 굿",1],["얼음 넣고 전자레인지 돌려드릴게요","…그게 되나요? (손님 혼란)",0],["손님, 그건 존재할 수 없는 음료입니다","철학적이네요… (손님 퇴장)",0]]],
+ ["덜 달고 더 달게 해주세요.",[["시럽 반 펌프, 대신 휘핑 듬뿍이요!","오 천재다… 딱 그거예요",1],["네? 둘 중 하나만…","아 그냥 아무거나요 (한숨)",0],["설탕 넣었다가 다시 뺄게요","…빼는 거 보여주세요",0]]],
+ ["와이파이 비번 뭐예요? 콘센트 있죠? 4시간 있을 건데 괜찮죠?",[["물론이죠! 비번은 5시의소녀들이에요","여기 단골 해야겠다 🥹",1],["음료 한 잔당 1시간입니다","…그럼 시계를 안 볼게요 (눈 감음)",0],["와이파이는 마음으로 연결하세요","연결 실패… (손님 로딩 중)",0]]],
+ ["사진 예쁘게 나오게 해주세요. 근데 빨리요.",[["라떼아트 하트 하나 띄워드릴게요 💛","인스타 올렸어요! 좋아요 벌써 2개",1],["예쁜 건 시간이 걸려요","그럼 안 예쁘게 빨리요 (?)",0],["손님이 이미 예쁘세요","…감사한데 커피는요?",0]]],
+ ["어제 먹은 거 그거 주세요. 이름은 기억 안 나요.",[["혹시 초록색이었어요? 말차라떼!","맞아요!! 어떻게 알았어요?",1],["저 어제 출근 안 했는데요","그럼 어제 그 사람 불러주세요",0],["오늘 드신 걸로 내일 기억해 주세요","…명언인데 커피는요?",0]]],
+ ["얼음 빼고 아이스로 주세요.",[["꽁꽁 얼린 컵에 담아드릴게요 🧊","오 이런 서비스 처음이야",1],["그럼 그냥 미지근한 커피예요","…그거 주세요 (?)",0],["손님 마음이 이미 아이스시네요","(손님 표정 굳음)",0]]],
+ ["이거 리필 되죠? (빈 컵 3개를 내민다)",[["한 잔은 리필해 드릴게요! 나머지는 비밀로 😉","사장님 몰래 단골 할게요",1],["3잔 다 오늘 사신 거 맞으세요?","…(손님 동공지진)",0],["리필은 인생에만 있어요","명언 감사합니다… 커피는요?",0]]],
+ ["카페라떼에 우유 빼주세요.",[["그럼 에스프레소로 진하게 드릴게요!","오 맞다 그게 그거구나 ㅋㅋ",1],["라떼에서 우유 빼면 '라'만 남아요","'라' 한 잔 주세요 (?)",0],["네~ 우유 빼고 라떼 값 받을게요","…(손님 계산기 꺼냄)",0]]],
+ ["사장님 불러주세요. 아니 그냥 됐어요. 아니 불러주세요.",[["사장님 대신 제가 들을게요! 뭐든 말씀하세요","…사실 그냥 칭찬하려고요 🥹",1],["사장님 지금 퇴근하셨어요","(사장님 카운터에서 손 흔듦)",0],["셋 셀 동안 정해주세요","하나 둘… (손님 도망)",0]]]];
+const JOB_MAP={'1129':'rude','1116':'trash','1117':'cat','1118':'leaves','1119':'cat','1120':'deliver','1121':'serve','1122':'coffee','1123':'phone','1124':'dish','1125':'mail','1126':'bulb','1127':'orn'};
 function jobOf(k){if(JOB_MAP[k])return JOB_MAP[k];const order=k>='1201'?['snow','orn','cat','mail','bulb','trash','snow','leaves']:['leaves','cat','mail','bulb','trash','orn'];const i=Math.max(0,DAY_KEYS.indexOf(k)+((+k.slice(2))%3));return order[i%order.length];}
 const JOB_PAY=10;
-const JOB_PLACE={village:'마을',pub:'🍻 펍',writers:'✍️ 회의실'};
+const JOB_PLACE={village:'마을',pub:'🍻 펍',writers:'✍️ 회의실',cafe:'☕ 카페'};
 function curJob(){return JOBS[jobOf(todayKey())];}
 function jobDone(){return S.me&&S.me.job===todayKey();}
 function jIcon(m,cls){const e=String(m).split(' ')[0];return e==='🍿'?h('img',{class:'jicon '+(cls||''),src:IMG('pr_jjolbyeong'),alt:'쫄병스낵'}):h('span',{class:'jemo '+(cls||''),text:e});}
@@ -2615,8 +2629,8 @@ function jobCarry(){if(!P.el)return;const o=P.el.querySelector('.carry-ic');cons
 function jobBtn(){jobCarry();const o=app.querySelector('.jobbtn');if(o)o.remove();if(!S.me||!S.me.name||todayKey()<'1116')return;const J=curJob();const sc=J.sc||'village';if(S.scene!=='village'&&S.scene!==sc)return;
   const lab=jobDone()?'✔ 알바 끝':(!(S.job&&S.job.day===todayKey())&&J.boss&&S.scene!==sc)?'💼 오늘의 알바 · '+JOB_PLACE[sc]:(S.job&&S.job.day===todayKey()?'💼 알바 중 '+S.job.got+'/3'+(S.job.carry?' · '+(S.job.carry.split(' ')[1]||S.job.carry):''):'💼 오늘의 알바');
   app.appendChild(h('button',{class:'jobbtn'+(jobDone()?' done':''),onclick:openJob,text:lab}));}
-function jobHint(J){return {deliver:'📰 신문 시킨 곳이 어딘지 몰라! 집이랑 가게 앞 📰 표시에 하나씩 가봐',serve:'🍺 카운터에서 맥주 받아서 주문 뜬 테이블로!',dish:S.job&&S.job.got>=3?'🧽 카운터 옆 싱크대로 가서 닦자!':'🍺 테이블 위 빈 잔을 모아줘',coffee:S.job&&S.job.carry?'☕ '+S.job.carry+' 시킨 선배한테 갖다드려!':'☕ 선배들 주문 확인하고 탕비실에서 챙겨!',phone:'📞 울리는 전화기 찾아서 받아!'}[J.type]||('🔎 '+(J.it||[]).join(' ')+' 찾아봐! 가까이 가면 반짝반짝 빛나');}
-const BOSS={pub:['🧔','펍 사장님']};
+function jobHint(J){return {deliver:'📰 신문 시킨 곳이 어딘지 몰라! 집이랑 가게 앞 📰 표시에 하나씩 가봐',serve:'🍺 카운터에서 맥주 받아서 주문 뜬 테이블로!',dish:S.job&&S.job.got>=3?'🧽 카운터 옆 싱크대로 가서 닦자!':'🍺 테이블 위 빈 잔을 모아줘',coffee:S.job&&S.job.carry?'☕ '+S.job.carry+' 시킨 선배한테 갖다드려!':'☕ 선배들 주문 확인하고 탕비실에서 챙겨!',phone:'📞 울리는 전화기 찾아서 받아!',rude:'🙋 카운터 앞 손님한테 가서 주문 받아!'}[J.type]||('🔎 '+(J.it||[]).join(' ')+' 찾아봐! 가까이 가면 반짝반짝 빛나');}
+const BOSS={pub:['🧔','펍 사장님'],cafe:['👩‍🍳','카페 사장님']};
 function bossAsk(){const J=curJob();const b=BOSS[J.sc]||['🧑','사장님'];modal([h('div',{class:'boss'},h('div',{class:'boss-ic',text:b[0]}),h('b',{text:b[1]}),h('p',{class:'boss-say',text:'"'+J.boss+'"'}),h('small',{text:J.t+' · 💰 알바비 눈송이 +'+JOB_PAY})),
   h('button',{class:'btn-g',style:{width:'100%',height:'50px',marginTop:'8px',fontSize:'16px'},onclick:()=>{closeModal();startJob();},text:'수락하기 💪'}),h('button',{class:'btn-c',style:{width:'100%',height:'40px',marginTop:'6px'},onclick:closeModal,text:'다음에 할게요'})]);}
 function bossCheck(){const J=curJob();if(!J.boss||S.scene!==J.sc||jobDone()||(S.job&&S.job.day===todayKey())||todayKey()<'1116'||!S.me||!S.me.name)return;S._bossAsk=S._bossAsk||{};if(S._bossAsk[todayKey()])return;S._bossAsk[todayKey()]=1;setTimeout(()=>{if(!document.querySelector('.veil'))bossAsk();},700);}
@@ -2639,13 +2653,21 @@ function startJob(){const k=todayKey();const J=curJob();const t=J.type||'collect
   else if(t==='coffee'){const MENU=['🧊 아아','🥛 라떼','🍦 바닐라라떼','🍿 쫄병스낵'];const sp=WSPOTS.map((_,i)=>i).sort(()=>r()-.5).slice(0,3);const m=MENU.slice().sort(()=>r()-.5);if(!m.slice(0,3).includes('🍿 쫄병스낵'))m[Math.floor(r()*3)]='🍿 쫄병스낵';
     S.job={day:k,type:t,got:0,carry:null,items:sp.map((i,n)=>({x:WSPOTS[i][0],y:WSPOTS[i][1],ic:m[n].split(' ')[0],menu:m[n]}))};}
   else if(t==='phone'){S.job={day:k,type:t,got:0,ring:null};jobRing();}
+  else if(t==='rude'){const ord=RUDE.map((_,i)=>i).sort(()=>r()-.5);S.job={day:k,type:t,got:0,tip:0,ord,cs:0};}
   jobBtn();const sc=J.sc||'village';if(S.scene!==sc){toast('📍 '+JOB_PLACE[sc]+'으로 가자!');const b=B.find(x=>x.id===sc);if(b&&S.scene==='village')goTo(b.cx,b.base+26);}else{toast(jobHint(J));drawJobItems();}}
 function jobVis(){const j=S.job;if(!j)return [];const t=j.type||'collect';
   if(t==='collect'||t==='deliver')return j.items.map((it,i)=>Object.assign({i},it)).filter(it=>!it.ok&&!it.no);
   if(t==='serve'){const o=[];if(!j.carry)o.push({x:110,y:196,ic:'🍺',lb:'카운터',ax:110,ay:246,cls:'sm'});const tb=TABLES[j.ord];const sp=seatPos(j.ord+'1');o.push({x:tb[0],y:tb[1]-34,ic:'🙋',lb:'주문',cls:'ord sm',ax:sp[0],ay:sp[1]});return o;}
   if(t==='dish'){const o=j.items.filter(it=>!it.ok).map(it=>Object.assign({},it,{cls:'sm'}));if(j.got>=3)o.push({x:190,y:196,ic:'🚰',lb:'싱크대',ax:190,ay:246,cls:'sm'});return o;}
   if(t==='coffee'){const o=j.items.filter(it=>!it.ok).map(it=>Object.assign({},it,{lb:it.menu.split(' ')[1],cls:'ord sm'}));o.push({x:WR.sideL+230,y:WR.wallH+30,ic:'☕',lb:'탕비실',cls:'sm'});return o;}
-  if(t==='phone')return j.ring?[{x:j.ring.x,y:j.ring.y,ic:'📞',cls:'ring sm'}]:[];return [];}
+  if(t==='phone')return j.ring?[{x:j.ring.x,y:j.ring.y,ic:'📞',cls:'ring sm'}]:[];
+  if(t==='rude'){const c=RUDE_SPOT[j.got%RUDE_SPOT.length];return [{x:c[0],y:c[1],ic:'🙋',lb:'손님',cls:'ord sm',ax:c[0],ay:c[1]+6}];}return [];}
+const RUDE_SPOT=[[230,300],[360,300],[300,312]];
+function rudeTalk(){const j=S.job;const c=RUDE[j.ord[j.got%j.ord.length]];const ans=c[1].slice().sort(()=>Math.random()-.5);
+  const fin=a=>{if(a[2])j.tip++;modal([h('div',{style:{textAlign:'center'}},h('div',{style:{fontSize:'40px'},text:a[2]?'😊':'🫠'}),h('p',{style:{fontSize:'15px',lineHeight:'1.6',fontWeight:'700'},text:'손님: "'+a[1]+'"'}),h('small',{class:'small',text:a[2]?'💡 센스 +1 · 팁 눈송이 +1':'손님이 고개를 갸웃하며 자리로 갔다'})),
+    h('button',{class:'btn-g',style:{width:'100%',height:'46px',marginTop:'8px'},onclick:()=>{closeModal();const s=RUDE_SPOT[j.got%RUDE_SPOT.length];jGot(s[0],s[1]);if(j.got>=3)jobFinish(j.tip);else{drawJobItems();toast('🙋 다음 손님 오셨다!');}},text:j.got>=2?'마지막 손님 끝!':'다음 손님 받기'})]);};
+  modal([h('div',{style:{textAlign:'center'}},h('div',{style:{fontSize:'40px'},text:'🙋'}),h('small',{class:'small',text:'카운터 손님 ('+(j.got+1)+'/3)'}),h('p',{style:{fontSize:'16px',fontWeight:'700',lineHeight:'1.5',margin:'8px 0 12px'},text:'"'+c[0]+'"'})),
+    ...ans.map(a=>h('button',{class:'btn-c',style:{width:'100%',minHeight:'48px',marginBottom:'6px',lineHeight:'1.35',padding:'8px 10px'},onclick:()=>fin(a),text:a[0]}))]);}
 function drawJobItems(){document.querySelectorAll('.jobitem').forEach(e=>e.remove());if(!S.job||!SC||!SC.world||S.job.day!==todayKey())return;const J=curJob();if(S.scene!==(J.sc||'village'))return;
   jobVis().forEach(it=>{const e=h('button',{class:'jobitem'+(it.cls?' '+it.cls:''),style:{left:it.x+'px',top:it.y+'px',zIndex:String(Math.round(it.y)+400)},'aria-label':it.lb||'알바',onclick:ev=>{ev.stopPropagation();if(it.ax!=null)goTo(it.ax,it.ay);else goTo(it.x,it.y+(S.scene==='village'?0:20));}},h('span',{class:'jb-ring'}),h('span',{class:'jb-ic'},it.ic==='🍿'?jIcon('🍿'):document.createTextNode(it.ic)),it.lb?h('span',{class:'jb-lb',text:it.lb}):null);e._it=it;SC.world.appendChild(e);});}
 const DLV_OK=['어! 저희 시킨 거 맞아요 감사합니다 📰','드디어 왔다! 기다렸어요','신문 왔다~ 운세부터 봐야지','수고하셨어요! 팁은 마음으로 드릴게요','맞아요 맞아요! 오늘 1면 뭐예요?','오 빠르다! 별 다섯 개 드릴게요 ⭐'];
@@ -2663,9 +2685,9 @@ const CALLS=[["안녕하세요~ 매니저입니다. 그날 스케줄이 좀 애�
  ["사전 인터뷰는 전화로 해도 되나요?",["네! 지금 바로 할까요?","지금이요? 저 아직 잠옷인데…"],["대면으로 꼭 부탁드려요","그럼 커피 사주세요. 쫄병스낵도요"]]];
 function jobRing(){const j=S.job;if(!j||j.type!=='phone')return;const spots=WSPOTS.map(s=>[s[0],s[1]]).concat([[WR.sideL+113,WR.wallH+30],[WR.sideL+347,WR.wallH+30]]);const far=spots.filter(s=>Math.hypot(s[0]-P.x,s[1]-P.y)>90&&!(j.ring&&s[0]===j.ring.x&&s[1]===j.ring.y));const p=(far.length?far:spots)[Math.floor(Math.random()*(far.length||spots.length))];
   j.ring={x:p[0],y:p[1],until:Date.now()+15000};if(S.scene==='writers'){sfx('ding');drawJobItems();}}
-async function jobFinish(){const J=curJob();S.job=null;document.querySelectorAll('.jobitem').forEach(e=>e.remove());if(SC&&SC._jsp){SC.speed=SC._jsp;SC._jsp=null;}
-  await saveMe(Object.assign({job:todayKey(),coins:(S.me.coins||0)+JOB_PAY},logInc('job')));refreshCoins&&refreshCoins();jobBtn();sfx('ding');
-  modal([h('div',{class:'cele'},h('h2',{text:'알바 완료! 💼'}),h('p',{style:{textAlign:'center'},text:J.done}),h('div',{class:'reward'},h('img',{src:IMG('u_coin'),alt:''}),'눈송이 +'+JOB_PAY),h('button',{class:'btn-g',style:{width:'100%',height:'50px',fontSize:'16px'},onclick:closeModal,text:'수고했어 나 자신 ✨'}))]);}
+async function jobFinish(bonus){bonus=+bonus||0;const J=curJob();S.job=null;document.querySelectorAll('.jobitem').forEach(e=>e.remove());if(SC&&SC._jsp){SC.speed=SC._jsp;SC._jsp=null;}
+  await saveMe(Object.assign({job:todayKey(),coins:(S.me.coins||0)+JOB_PAY+bonus},logInc('job')));refreshCoins&&refreshCoins();jobBtn();sfx('ding');
+  modal([h('div',{class:'cele'},h('h2',{text:'알바 완료! 💼'}),h('p',{style:{textAlign:'center'},text:J.done}),h('div',{class:'reward'},h('img',{src:IMG('u_coin'),alt:''}),'눈송이 +'+JOB_PAY+(bonus?' · 팁 +'+bonus:'')),h('button',{class:'btn-g',style:{width:'100%',height:'50px',fontSize:'16px'},onclick:closeModal,text:'수고했어 나 자신 ✨'}))]);}
 function jGot(x,y){S.job.got++;sfx('pop');floatAt&&floatAt(x,y-30,'+1');jobBtn();}
 function jSay(t){topNote(t);}
 function scrubGame(){let dist=0,last=null;const NEED=2600;const bar=h('div',{class:'scrub-fill'});const cups=h('div',{class:'scrub-cups',text:'🍺🍺🍺'});const pad=h('div',{class:'scrub-pad'},cups,h('div',{class:'scrub-foam',text:'🫧'}));
@@ -2686,6 +2708,7 @@ async function jobTick(){const j=S.job;if(!j)return;if(todayKey()<'1116'||j.day!
   if(t==='dish'){for(const it of j.items){if(it.ok)continue;if(d(it.x,it.y)<50){it.ok=true;jGot(it.x,it.y);if(j.got>=3)toast('🍺🍺🍺 다 모았다! 싱크대로 가자');drawJobItems();return;}}if(j.got>=3){const ds=d(190,246);if(ds<50&&!j.sc){j.sc=1;scrubGame();}else if(ds>90)j.sc=0;}return;}
   if(t==='coffee'){if(!j.carry&&d(WR.sideL+230,WR.wallH+30)<50&&now>(j.cd||0)){j.cd=now+3000;coffeePick();return;}
     if(j.carry){for(const it of j.items){if(it.ok)continue;if(d(it.x,it.y)<40&&now>(j.cd2||0)){j.cd2=now+2500;if(it.menu===j.carry){it.ok=true;j.carry=null;jGot(it.x,it.y);jSay('☕ 선배: '+COF_OK[Math.floor(Math.random()*COF_OK.length)]);drawJobItems();if(j.got>=3){await jobFinish();}}else{j.carry=null;jSay('😅 선배: '+COF_NO[Math.floor(Math.random()*COF_NO.length)]);jobBtn();}return;}}}return;}
+  if(t==='rude'){const c=RUDE_SPOT[j.got%RUDE_SPOT.length];const dd=d(c[0],c[1]+6);if(dd<44&&j.talk!==j.got+1){j.talk=j.got+1;rudeTalk();}else if(dd>80)j.talk=0;return;}
   if(t==='phone'){if(!j.ring){return;}if(now>j.ring.until){toast('📵 끊겼다… 다른 데서 또 울린다!');jobRing();return;}if(d(j.ring.x,j.ring.y)<46){phoneCall();}return;}}
 
 
@@ -2829,6 +2852,22 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
   const hm=m=>{const H=Math.floor(m/60),M=m%60;return (H<6?'새벽 ':H<12?'오전 ':H<18?'오후 ':'밤 ')+((H%12)||12)+'시'+(M>=30?' 반':'');};
   const PLN={pub:'펍',writers:'회의실',cafe:'카페',diner:'식당',flower:'꽃집',post:'우체국',gift:'선물가게',books:'서점',clinic:'병원',townhall:'시청',theater:'공연장',studio:'연습실',police:'경찰서',gallery:'미술관',home:'자기 집',visit:'남의 집'};
   const topPlace=r=>{const l=LY(r);let best=null;for(const f in l)if(f.startsWith('v_')&&PLN[f.slice(2)]&&(!best||l[f]>best[1]))best=[f.slice(2),l[f]];return best;};
+  const dispatchFeat=()=>{const INI={수딘:'S',여딘:'Y',밍디:'M',응비:'E',채채:'C',현디:'H'};const ini=r=>(INI[r[1].name]||nm(r).slice(0,1))+'씨';
+    const cand=pool.filter(act);if(cand.length<2)return null;const pr=[];
+    for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++){const a=cand[i],b=cand[j],la=LY(a),lb=LY(b);
+      for(const pl in PLN){if(pl==='home'||pl==='visit')continue;const na=la['v_'+pl]||0,nb=lb['v_'+pl]||0;if(na&&nb)pr.push({a,b,pl,na,nb,sc:Math.min(na,nb)*10+na+nb});}
+      if(la.t0!=null&&lb.t0!=null&&Math.abs(la.t0-lb.t0)<=40)pr.push({a,b,pl:null,sc:5-Math.abs(la.t0-lb.t0)/10});}
+    if(!pr.length){const a=cand[p.no%cand.length],b=cand[(p.no+1)%cand.length];pr.push({a,b,pl:null,sc:0});}
+    pr.sort((x,y)=>y.sc-x.sc);const seen=new Set();const top=pr.filter(x=>{const k=[x.a[0],x.b[0]].sort().join();if(seen.has(k))return false;seen.add(k);return true;}).slice(0,3);const P0=top[p.no%top.length];
+    const A=ini(P0.a),Bn=ini(P0.b),la=LY(P0.a),lb=LY(P0.b),PL=P0.pl?PLN[P0.pl]:null;const t=[];
+    const head=PL?pick([A+'·'+Bn+', '+PL+'에서 또 포착… "친한 사이일 뿐"','[단독] '+A+'♥'+Bn+'? '+PL+' 밀회 현장','"둘이 계속 붙어 있어" '+A+'·'+Bn+' 우정설 솔솔']):pick([A+'·'+Bn+', 같은 시각 접속… 우연일까','[단독] '+A+'♥'+Bn+'? 수상한 타이밍']);
+    if(PL)t.push('본지 파파라치 팀은 어제 '+A+'와 '+Bn+'가 '+PL+'에 나란히 드나드는 모습을 포착했다. '+A+'는 '+P0.na+'번, '+Bn+'는 '+P0.nb+'번.',pick(['우연이라기엔 횟수가 많다.','한 주민은 "둘이 눈빛이 달랐다"고 전했다.','목격자들은 "둘만 아는 농담이 있는 것 같았다"고 입을 모았다.']));
+    else t.push('어제 '+A+'와 '+Bn+'의 동선이 묘하게 겹쳤다는 제보가 본지에 들어왔다.');
+    if(la.t0!=null&&lb.t0!=null){const df=Math.abs(la.t0-lb.t0);const hmm=m=>{const H=Math.floor(m/60),M=m%60;return (H<12?'오전 ':'오후 ')+((H%12)||12)+'시'+(M?' '+M+'분':'');};t.push('두 사람이 빌리지에 처음 나타난 시각은 각각 '+hmm(la.t0)+', '+hmm(lb.t0)+'.'+(df<=30?' 불과 '+df+'분 차이다.':''));}
+    if(la.heart&&lb.heart)t.push('이날 두 사람이 뿌린 하트만 합쳐 '+(la.heart+lb.heart)+'개.');
+    t.push(pick(['양측 소속사는 "그냥 친한 동료 사이"라는 입장이다.','이에 대해 '+A+' 측은 "확인해 줄 수 없다"며 말을 아꼈다.',Bn+' 측 관계자는 "사생활이라 언급하기 어렵다"고 밝혔다.']),pick(['본지는 두 사람의 다음 행보를 주시한다.','12.19 파티장에서 둘이 나란히 앉을지 관심이 쏠린다.','목격담 제보는 가판대 제보함으로.']));
+    const ph2=paperPhoto([P0.a,P0.b]);ph2.classList.add('sm');
+    return h('div',{class:'np-feat'},h('div',{class:'np-feat-k',text:'DISPATCH · 단독 포착'}),h('h2',{class:'np-feat-h',text:head}),ph2,h('p',{class:'np-body dc',text:t.join(' ')}),h('small',{class:'np-cap',text:'▲ '+(PL?'어제 '+PL+' 앞에서':'어제 빌리지에서')+' 포착된 두 사람 (본지 단독)'}));};
   // 1) 오늘의 소녀 밀착 취재
   const g=pool[(p.no-1+pool.length*10)%pool.length];let feat=null;
   if(g){const l=LY(g),G=nm(g),ss=said(g),tp=topPlace(g);const s=[];
@@ -2842,7 +2881,8 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
       if(s.length<=1)s.push(pick(['조용히 왔다가 조용히 사라졌다. 마을에는 "닌자설"이 돌고 있다.','흔적은 남기지 않았다. 본지는 그의 다음 행보를 주시한다.','말 한마디 없이 마을을 한 바퀴 돌고 사라졌다. 신비주의 전략일까.']));
       s.push(pick(['본지는 오늘도 그를 지켜본다.','내일의 밀착 대상은 누구일까.','이상 빌리지 데일리 밀착 취재팀이었다.']));}
     const ph=paperPhoto([g]);ph.classList.add('sm');
-    feat=h('div',{class:'np-feat'},h('div',{class:'np-feat-k',text:'CLOSE-UP · 오늘의 소녀'}),h('h2',{class:'np-feat-h',text:pick(['밀착 취재 | '+G+'의 하루','"'+G+'", 그녀의 24시','본지가 따라가 본 '+G+'의 어제'])}),ph,h('p',{class:'np-body dc',text:s.join(' ')}));}
+    if(p.k>='1129'){const D=dispatchFeat();if(D)feat=D;}
+    if(!feat||p.k<'1129')feat=h('div',{class:'np-feat'},h('div',{class:'np-feat-k',text:'CLOSE-UP · 오늘의 소녀'}),h('h2',{class:'np-feat-h',text:pick(['밀착 취재 | '+G+'의 하루','"'+G+'", 그녀의 24시','본지가 따라가 본 '+G+'의 어제'])}),ph,h('p',{class:'np-body dc',text:s.join(' ')}));}
   // 2) 가십 TOP 5 — 매일 기준이 돈다
   const CR=[['say','말풍선 제일 많이 띄운 소녀','마디',['입에 모터 달았다는 소문','수다방 지분 1위']],['heart','하트 제일 많이 뿌린 소녀','번',['사랑이 넘친다','하트 재고 바닥 직전']],['wave','인사왕','번',['손목 괜찮나요?','마을 공식 인사 담당']],['pub','펍 단골 1위','번',['사장님이 자리 맡아준다는 후문','간 건강이 걱정된다']],['cheers','짠 제일 많이 한 소녀','번',['건배사 장인','잔 깨지겠다']],['hit','전차를 가장 사랑한 소녀','회',['전차가 먼저 알아본다','이쯤 되면 운명']],['visit','남의 집 제일 많이 간 소녀','번',['마실 전문가','집주인들 긴장 중']],['home','집순이 1위','번',['우리 집이 최고','이불 밖은 위험해']],['t1','올빼미 1위','',['잠은 언제 자나','밤의 지배자']],['t0','얼리버드 1위','',['부지런함의 끝판왕','새벽 공기 마시는 소녀']],['drink','카페인 충전 1위','잔',['심장 괜찮나','카페 VIP']],['furn','인테리어 큰손','개',['집들이 언제 해?','가구점 사장님 미소']]];
   const val=(r,c)=>c==='say'?said(r).length:(c==='visit'||c==='home')?(LY(r)['v_'+c]||0):(LY(r)[c]||0);
@@ -3020,7 +3060,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1795867924';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1795868542';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
