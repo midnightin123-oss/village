@@ -878,6 +878,8 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .np-praise-it small{font-size:10px;font-weight:800;color:#8E2A22}.np-praise-it p{margin:1px 0 0;font-size:12px;line-height:1.5}
 
 .np-pics.n3{grid-template-columns:1fr 1fr 1fr}.np-pics.n3 img{aspect-ratio:3/4}.np-pics.n3 figcaption{font-size:8.5px}
+
+.np-ed-phs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.np-ed-ph{width:64px;height:64px;object-fit:cover;border:3px solid transparent;border-radius:6px;cursor:pointer;opacity:.6}.np-ed-ph.on{border-color:#e0a030;opacity:1}
 </style>
 </head>
 <body>
@@ -1748,6 +1750,7 @@ function decoDrag(el,clamp,save){el.style.touchAction='none';el.style.pointerEve
   const mv=ev=>{const w=screenToWorld(ev.clientX,ev.clientY);const p=clamp(w.x,w.y);last=p;el.style.left=p[0]+'px';el.style.top=p[1]+'px';};
   const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('furn-sel');if(last)save(last[0],last[1]);};
   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);});}
+function phKey(ph){ph=String(ph||'');let a=5381,b=ph.length;for(let i=0;i<ph.length;i+=7)a=((a*33)^ph.charCodeAt(i))>>>0;return a.toString(36)+b.toString(36);}
 function shrinkPhoto(file,max){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');const s0=Math.min(im.width,im.height);
   cv.width=cv.height=Math.round(Math.min(max,s0));const cx=cv.getContext('2d');cx.drawImage(im,(im.width-s0)/2,(im.height-s0)/2,s0,s0,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.72));};im.onerror=rej;im.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
 function photoPick(it,owner){const inp=h('input',{type:'file',accept:'image/*',style:{display:'none'}});
@@ -2855,8 +2858,9 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
   corners.push(()=>{const sp=[];pool.forEach(r=>{const l=LY(r);for(const f in l)if(f.startsWith('v_')&&PLN[f.slice(2)]&&f!=='v_home')sp.push([r,f.slice(2)]);});if(!sp.length)return null;const T=[(n,pl)=>'어제 '+jo(n,'이','가')+' '+pl+' 쪽으로 걸어가는 모습이 목격됐다. 표정은 밝았다고.',(n,pl)=>pl+'에서 '+jo(n,'을','를')+' 봤다는 제보가 있다. 혼자였는지는 확인되지 않았다.',(n,pl)=>'"'+pl+' 앞에서 '+n+' 봤어요" — 익명의 주민'];return art(hd('SPOTTED · 목격담'),npList(sp.sort(()=>R()-.5).slice(0,2).map(([r,pl])=>pick(T)(nm(r),PLN[pl]))));});
   corners.push(()=>{const c=p.chat.filter(m=>m.uid!==p.meU&&m.t.length>=4&&(!p.quote||m.t!==p.quote.t));if(!c.length)return null;const m=pick(c);return art(hd('INTERVIEW · 한마디 인터뷰'),h('p',{class:'np-body'},h('b',{text:'Q. '+pick(['어제 하루 어땠나요?','요즘 빌리지 생활은?','독자들에게 한마디','지금 심경은?'])}),h('br'),document.createTextNode('A. "'+m.t+'" — '+(m.name||'주민'))));});
   corners.push(()=>{const f=pool.filter(r=>LY(r).furn).sort((a,b)=>LY(b).furn-LY(a).furn);const top=f[0]||(p.deco[0]&&p.deco[0][1]>0?p.deco[0][0]:null);if(!top)return null;const n=nm(top),c=LY(top).furn;return art(hd('HOME · 이웃집 소식'),h('p',{class:'np-body',text:c?pick([n+'네 집에 어제만 가구 '+c+'개가 들어갔다. 이사 온 줄.',n+', 어제 가구 '+c+'개 지름. 집들이 날짜 공개 요구가 빗발친다.']):pick([n+'네 집이 마을에서 제일 꽉 찼다는 소문. 구경 가볼 사람?','인테리어 하면 '+n+'. 가구 '+p.deco[0][1]+'개의 위엄.'])}));});
-  let photoC=null;{const fr=[];pool.forEach(r=>{const it=((r[1].room&&r[1].room.items)||[]).filter(x=>x&&x.k==='frame'&&x.ph&&String(x.ph).length>300);it.forEach(x=>fr.push([r,x.ph]));});if(fr.length){const [r,ph]=fr[Math.floor(R()*fr.length)];const n=nm(r);
-    photoC=art(hd('PHOTO · 이 사진 뭐야?'),h('figure',{class:'np-wph'},h('img',{src:ph,alt:n+'네 방 사진'}),h('figcaption',{text:pick([n+'네 방 벽에 걸린 사진. 무슨 사연일까?',n+'네 집에서 포착. 이 사진 아는 사람 제보 바람.','"이 사진 뭐야?" '+n+'네 방에 걸린 문제의 사진.'])})));}}
+  let photoC=null;{const fr=[];pool.forEach(r=>{const it=((r[1].room&&r[1].room.items)||[]).filter(x=>x&&x.k==='frame'&&x.ph&&String(x.ph).length>300);it.forEach(x=>fr.push([r,x.ph]));});p._fr=fr;if(fr.length){const rnd=fr[Math.floor(R()*fr.length)];const po=p.doc.photo||{};const hit=po.h&&fr.find(x=>phKey(x[1])===po.h);const [r,ph]=hit||rnd;const n=nm(r);p._phSel=phKey(ph);
+    const gen=[n+'네 방 벽에 걸린 사진. 무슨 사연일까?',n+'네 집에서 포착. 이 사진 아는 사람 제보 바람.','"이 사진 뭐야?" '+n+'네 방에 걸린 문제의 사진.'].concat(p.k<='1128'?[]:[n+'네 벽 한가운데 걸린 사진. 집주인은 끝내 설명을 거부했다.','본지가 '+n+'네 방에서 입수한 한 장. 해석은 독자에게 맡긴다.',n+'네 방 액자 속 장면. 그날 무슨 일이 있었던 걸까.']);
+    photoC=art(hd('PHOTO · 이 사진 뭐야?'),h('figure',{class:'np-wph'},h('img',{src:ph,alt:n+'네 방 사진'}),h('figcaption',{text:hit&&po.cap?po.cap:pick(gen)})));}}
   const order=[0,1,2,3].sort(()=>R()-.5);const c2=[gos];if(photoC)c2.push(photoC);let used=0;for(const i of order){if(used>=2)break;const el=corners[i]();if(el){c2.push(el);used++;}}
   if(p.posts.length)c2.push(art(hd('게시판 새 소식'),npList(p.posts.slice(0,4).map(x=>x[0]+': "'+x[1]+'"'))));
   pages.push([run(1),flag('Village','마을 소식'),feat,h('div',{class:'np-cols'},c2)]);
@@ -2911,8 +2915,11 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
     const q0=p.doc.quote||{};const qt=h('input',{class:'txt',value:q0.t||'',placeholder:'명대사 직접 고르기 (비우면 자동)'});const qn=h('input',{class:'txt',value:q0.name||'',placeholder:'누가 했는지'});const qc=h('input',{class:'txt',value:q0.ctx||'',placeholder:'상황 (예: 화분 3개 산 이유를 묻자)'});
     const x0=p.doc.extra||{};const xh=h('input',{class:'txt',value:x0.head||'',placeholder:'3면 경제 기사 제목 (비우면 안 실림)'});const xb=h('textarea',{class:'txt',rows:'5',placeholder:'3면 기사 본문 · 문단 사이 한 줄 띄우기 · **굵게**',style:{resize:'vertical',fontSize:'14px'}});xb.value=x0.body||'';
     ed.appendChild(h('small',{text:'📈 3면 경제 기사 (추가)'}));ed.appendChild(xh);ed.appendChild(xb);
+    const po0=p.doc.photo||{};let phPick=po0.h||p._phSel||null;const phCap=h('input',{class:'txt',value:po0.cap||'',placeholder:'사진 코멘트 (비우면 자동 문구)'});
+    if((p._fr||[]).length){const thumbs=p._fr.map(([r,ph])=>{const k=phKey(ph);const im=h('img',{src:ph,alt:'',class:'np-ed-ph'+(k===phPick?' on':''),onclick:()=>{phPick=k;thumbs.forEach(t=>t.classList.toggle('on',t===im));}});return im;});
+      ed.appendChild(h('small',{text:'🖼️ 이 사진 뭐야? (2면) · 사진 골라서 코멘트 달기'}));ed.appendChild(h('div',{class:'np-ed-phs'},thumbs));ed.appendChild(phCap);}
     ed.appendChild(h('small',{text:'💬 어제의 명대사 (4면)'}));ed.appendChild(qt);ed.appendChild(qn);ed.appendChild(qc);
-    const collect=()=>({extra:xh.value.trim()?{head:xh.value.trim(),body:xb.value}:null,quote:qt.value.trim()?{t:qt.value.trim(),name:qn.value.trim(),ctx:qc.value.trim()}:null,head:hi.value.trim()||null,sub:si.value.trim()||null,scoop:{on:son.checked,kicker:ki.value.trim()||'단독',body:bi.value,pics:picRows.filter(r=>r.cb.checked).slice(0,3).map(r=>r.up?{img:r.up,cap:r.ci.value.trim()}:{ts:r.t.ts,cap:r.ci.value.trim()})}});
+    const collect=()=>({photo:phPick&&phCap.value.trim()?{h:phPick,cap:phCap.value.trim()}:null,extra:xh.value.trim()?{head:xh.value.trim(),body:xb.value}:null,quote:qt.value.trim()?{t:qt.value.trim(),name:qn.value.trim(),ctx:qc.value.trim()}:null,head:hi.value.trim()||null,sub:si.value.trim()||null,scoop:{on:son.checked,kicker:ki.value.trim()||'단독',body:bi.value,pics:picRows.filter(r=>r.cb.checked).slice(0,3).map(r=>r.up?{img:r.up,cap:r.ci.value.trim()}:{ts:r.t.ts,cap:r.ci.value.trim()})}});
     const future=p.k>realKey();
     foot.push(h('div',{class:'np-admin'},h('b',{text:'🛠️ 관리자 · '+fmt(p.k)+' 신문 · '+(p.doc.pub?'발행 확정 ✅':future?'미확정 · 0시에 자동 발행돼':'자동 발행됨 ✅')}),hi,si,ed,
       h('button',{class:'btn-c',style:{height:'42px'},onclick:async()=>{await publishPaper(p.k,Object.assign(collect(),{pub:!!p.doc.pub}));toast('💾 저장했어! 다시 보여줄게');openPaper(p.k,{preview:true});},text:'💾 저장하고 다시 보기 (발행 안 함)'}),
@@ -3013,7 +3020,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1795866173';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1795867924';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
