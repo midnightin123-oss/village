@@ -876,6 +876,8 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .np-praise-h b{font-size:13px;color:#B7322B}.np-praise-h span{font-size:9.5px;font-style:italic;color:#5A5244}
 .np-praise-it{padding:3px 0;border-bottom:1px dotted rgba(43,38,30,.35)}.np-praise-it:last-child{border-bottom:0}
 .np-praise-it small{font-size:10px;font-weight:800;color:#8E2A22}.np-praise-it p{margin:1px 0 0;font-size:12px;line-height:1.5}
+
+.np-pics.n3{grid-template-columns:1fr 1fr 1fr}.np-pics.n3 img{aspect-ratio:3/4}.np-pics.n3 figcaption{font-size:8.5px}
 </style>
 </head>
 <body>
@@ -2792,10 +2794,10 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
     return {kicker:'후속',head,sub,body:p1+'\n\n'+p2+'\n\n'+p3,imgs:(sold.length?sold.slice(0,2):NEWK.slice(0,2).map(k=>[k])).map(([k,rs])=>['f_'+k,FURN[k][0]+(rs?' · '+rs.length+'집 입주':'')])};})();
   const sc=p.doc.scoop&&p.doc.scoop.on?p.doc.scoop:(HOUSE_NEWS[p.k]&&!p.doc.head?Object.assign({on:true},HOUSE_NEWS[p.k]):null);if(sc&&!p.doc.scoop&&HOUSE_NEWS[p.k]){p.head=sc.head;p.sub=sc.sub;}const tipByTs={};p.tips.forEach(t=>{if(t&&t.ts)tipByTs[t.ts]=t;});
   const rich=t=>{const out=[];String(t).split(/(\*\*[^*]+\*\*)/).forEach(s=>{if(!s)return;if(s.startsWith('**')&&s.endsWith('**'))out.push(h('b',{text:s.slice(2,-2)}));else out.push(document.createTextNode(s));});return out;};
-  if(sc){const pics=sc.imgs?sc.imgs.map(([n,c])=>[{img:IMG(n)},c]):(sc.pics||[]).map(x=>[tipByTs[x.ts],x.cap]).filter(x=>x[0]&&x[0].img);const paras=String(sc.body||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  if(sc){const pics=sc.imgs?sc.imgs.map(([n,c])=>[{img:IMG(n)},c]):(sc.pics||[]).map(x=>[x.img?{img:x.img}:tipByTs[x.ts],x.cap]).filter(x=>x[0]&&x[0].img);const paras=String(sc.body||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
     const brief=h('div',{class:'np-brief'},h('b',{text:'BRIEFING · 어제의 빌리지'}),h('p',{text:lede}));
     pages.push([ears,dl,h('div',{class:'np-kicker',text:'★ '+(sc.kicker||'단독')+' ★'}),h('h1',{class:'np-head',text:p.head}),h('div',{class:'np-sub',text:p.sub}),
-      pics.length?h('div',{class:'np-pics n'+Math.min(2,pics.length)},pics.slice(0,2).map(([t,c],n)=>h('figure',{},h('img',{src:t.img,alt:'제보 사진'}),h('figcaption',{},h('b',{text:sc.imgs?'▲ ':'[증거 '+'AB'[n]+'] '}),document.createTextNode(c||''))))):paperPhoto(p.att),
+      pics.length?h('div',{class:'np-pics n'+Math.min(3,pics.length)},pics.slice(0,3).map(([t,c],n)=>h('figure',{},h('img',{src:t.img,alt:'제보 사진'}),h('figcaption',{},h('b',{text:sc.imgs?'▲ ':'[증거 '+'ABC'[n]+'] '}),document.createTextNode(c||''))))):paperPhoto(p.att),
       h('div',{class:'np-cols'},h('div',{class:'np-by',text:'By 빌리지 데일리 사회부'}),paras.map((s,n)=>h('p',{class:'np-body'+(n===0?' dc':'')},rich(s)))),brief,idx]);}
   else pages.push([ears,dl,h('div',{class:'np-kicker',text:p.k===DAILY_START?'★ FIRST EDITION · 창간호 ★':'TOP STORY'}),h('h1',{class:'np-head',text:p.head}),h('div',{class:'np-sub',text:p.sub}),
     paperPhoto(p.att),h('div',{class:'np-cap',text:'▲ '+fy+' 빌리지를 찾은 소녀들 '+(p.att.length?'('+p.att.map(nm).join(', ')+')':'(자료 사진)')+'  /  PHOTO: VILLAGE DAILY'}),
@@ -3008,7 +3010,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1795442713';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1795866088';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
