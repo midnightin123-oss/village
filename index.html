@@ -2837,6 +2837,8 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
   const idx=h('div',{class:'np-index'},h('b',{text:'INSIDE'}),SEC.slice(1).map((s,i)=>h('button',{onclick:()=>go(i+1)},h('i',{text:s[0]}),h('span',{text:s[1]}))));
   const HOUSE_NEWS={'1123':{kicker:'빅뉴스',head:'방이 넓어진다! 빌리지 "확장 공사" 시대 개막',sub:'같은 날 가구점엔 코타츠·곰인형 등 신상 8종 입고… 주민들 눈송이 지갑 비상',imgs:[['f_kotatsu','신상 1호, 귤 코타츠'],['f_bear','몸집 큰 신입, 대형 곰인형']],
     body:'오늘부터 빌리지 주민 누구나 **방 확장 공사**를 할 수 있게 됐다. 방 단장하기에서 「🔨 방 확장 공사」를 누르고 눈송이 30개를 내면, 방이 가로 14칸·세로 8칸으로 넓어지고 가구도 최대 40개까지 놓을 수 있다. "24개로는 부족하다"는 주민들의 원성이 마침내 통한 셈이다.\n\n같은 날 빌리지 가구점에는 **신상 가구 8종**이 입고됐다. 귤 코타츠, 대형 곰인형, 몬스테라 화분, 빔프로젝터 스크린에 체크 안락의자, 스노우볼, 눈꽃 러그, 전구 가랜드까지. 자세한 목록과 가격은 본지 A5 광고 면에서 확인할 수 있다.\n\n업계에서는 넓어진 방에 신상 가구까지 겹치며 마을 눈송이 경제가 들썩일 것으로 내다봤다. 한편 확장 공사 1호 주민이 누구인지는 아직 알려지지 않았다. 본지는 공사 현장을 추적 중이다.'}};
+  HOUSE_NEWS['1203']={kicker:'응원',who:['여딘','응비'],head:'Y씨·E씨, 나란히 촬영 현장 출격… 빌리지 "무사 퇴근 기원"',sub:'큐시트는 술술, 밥차는 맛있게… 주민 일동 한마음 응원',
+    body:'빌리지의 두 소녀 Y씨와 E씨가 나란히 촬영 현장에 나섰다. 콜타임은 이르고 퇴근 시간은 아무도 모르는, 바로 그 촬영 날이다. 본지는 두 사람의 무사 귀환을 1면에 걸고 응원한다.\n\n현장 사정에 밝은 한 주민은 "대본은 이미 완벽하다. 남은 건 출연자 컨디션과 날씨뿐"이라고 전했다. 또 다른 주민은 "밥차에 제육이 나오길 빈다"며 두 손을 모았다. 빌리지 카페는 테이크가 길어질 때를 대비해 아아를 뜨겁게… 아니, 차갑게 준비해 두기로 했다.\n\n빌리지 주민 일동은 두 사람에게 전한다. **"오늘도 원테이크로 가자! 끝나면 펍에서 짠 🍻"** 응원 한마디는 수다방이나 우체국 편지로.'};
   if(p.k==='1124')HOUSE_NEWS['1124']=(()=>{const INI={수딘:'S',여딘:'Y',밍디:'M',응비:'E',채채:'C',현디:'H'};const ini=r=>(INI[(r[1]||{}).name]||'?')+'씨';const NEWK=Object.keys(NEW_IN).filter(x=>NEW_IN[x]==='1123');
     const has=(r,k)=>(((r[1].room||{}).items)||[]).some(i=>i&&i.k===k)||((r[1].inv||[]).some(i=>i.f===k));
     const big=p.res.filter(r=>(r[1].room||{}).big);const bigO=big.filter(r=>r[1].name!=='현디');const bigList=(bigO.length?bigO:big);
@@ -2854,7 +2856,7 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
   if(sc){const pics=sc.imgs?sc.imgs.map(([n,c])=>[{img:IMG(n)},c]):(sc.pics||[]).map(x=>[x.img?{img:x.img}:tipByTs[x.ts],x.cap]).filter(x=>x[0]&&x[0].img);const paras=String(sc.body||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
     const brief=h('div',{class:'np-brief'},h('b',{text:'BRIEFING · 어제의 빌리지'}),h('p',{text:lede}));
     pages.push([ears,dl,h('div',{class:'np-kicker',text:'★ '+(sc.kicker||'단독')+' ★'}),h('h1',{class:'np-head',text:p.head}),h('div',{class:'np-sub',text:p.sub}),
-      pics.length?h('div',{class:'np-pics n'+Math.min(3,pics.length)},pics.slice(0,3).map(([t,c],n)=>h('figure',{},h('img',{src:t.img,alt:'제보 사진'}),h('figcaption',{},h('b',{text:sc.imgs?'▲ ':'[증거 '+'ABC'[n]+'] '}),document.createTextNode(c||''))))):paperPhoto(p.att),
+      pics.length?h('div',{class:'np-pics n'+Math.min(3,pics.length)},pics.slice(0,3).map(([t,c],n)=>h('figure',{},h('img',{src:t.img,alt:'제보 사진'}),h('figcaption',{},h('b',{text:sc.imgs?'▲ ':'[증거 '+'ABC'[n]+'] '}),document.createTextNode(c||''))))):paperPhoto(sc.who?(()=>{const w=(p.res||[]).filter(r=>sc.who.includes(r[1].name));return w.length?w:p.att;})():p.att),
       h('div',{class:'np-cols'},h('div',{class:'np-by',text:'By 빌리지 데일리 사회부'}),paras.map((s,n)=>h('p',{class:'np-body'+(n===0?' dc':'')},rich(s)))),brief,idx]);}
   else pages.push([ears,dl,h('div',{class:'np-kicker',text:p.k===DAILY_START?'★ FIRST EDITION · 창간호 ★':'TOP STORY'}),h('h1',{class:'np-head',text:p.head}),h('div',{class:'np-sub',text:p.sub}),
     paperPhoto(p.att),h('div',{class:'np-cap',text:'▲ '+fy+' 빌리지를 찾은 소녀들 '+(p.att.length?'('+p.att.map(nm).join(', ')+')':'(자료 사진)')+'  /  PHOTO: VILLAGE DAILY'}),
@@ -3091,7 +3093,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796218761';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796220238';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
