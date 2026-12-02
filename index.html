@@ -1062,8 +1062,8 @@ function missionInfo(d){const x=DAYS[d];if(!x)return null;return {title:x.title,
 async function visitHeart(owner){const d=todayKey();const x=DAYS[d];if(!x||x.ev!=='visitall'||isDone(d)||!owner)return;const hv=S.me.hv&&S.me.hv.d===d?S.me.hv:{d,u:[]};if(hv.u.includes(owner))return;
   const nv={d,u:hv.u.concat([owner])};await saveMe({hv:nv});const others=residents().map(r=>r[0]).filter(u=>u!==myId());const left=others.filter(u=>!nv.u.includes(u));
   if(left.length)topNote('💗 하트 도장 '+(others.length-left.length)+'/'+others.length+' · 남은 집: '+left.map(pname).join(', '));missionEvent('visitall');}
-function missionEvent(ev){if(!S.me)return;if(ev==='cards'){const t=todayKey();if(t>'1129'&&!isDone('1129')&&!cardsOpen()&&needAll('card')){completeDay('1129');return;}}const d=todayKey();const x=DAYS[d];if(!x||isDone(d))return;
-  let ok=false;if(CHECK[x.ev])ok=CHECK[x.ev]();else ok=(x.ev===ev);if(ok)completeDay(d);}
+function missionEvent(ev){if(!S.me)return;const t=todayKey();const cand=[t].concat(DAY_KEYS.filter(k=>k<t));
+  for(const d of cand){const x=DAYS[d];if(!x||isDone(d)||!isOpen(d))continue;if(d==='1129'&&cardsOpen())continue;let ok=false;try{ok=CHECK[x.ev]?!!CHECK[x.ev]():(x.ev===ev);}catch(e){ok=false;}if(ok){completeDay(d);return;}}}
 function missionGo(id){const d=DAY_KEYS.find(k=>DAYS[k].ev===id)||todayKey();const x=DAYS[d]||{};
   if(id==='snowman'){const i=houseOf(myId());if(i>=0)goTo(HOUSES[i].cx+30,HOUSES[i].base+40);return;}
   if(x.place==='home'||id==='deco5'){const i=houseOf(S.uid||'local');if(i>=0)walkToHouse(i);return;}
@@ -1371,7 +1371,7 @@ function openAdvent(){
   function showDetail(d,kind,id,name){detail.innerHTML='';const st=dayState(d);const b=kind==='space'?B.find(x=>x.id===id):null;
     const icon=IMG(DAYS[d].icon);
     const how='🎯 '+DAYS[d].title;
-    const status={open:'① 미션 하기 → ② 오너먼트 받기 → ③ 트리에 달기',done:'✔ 미션 성공! 이제 트리에 달기',stamped:'🎄 트리에 달았어! 이 날 완료'}[st];
+    const status={open:d<k?'⏰ 지난 미션이지만 지금 해도 성공 인정! ① 미션 하기 → ② 오너먼트 받기 → ③ 트리에 달기':'① 미션 하기 → ② 오너먼트 받기 → ③ 트리에 달기',done:'✔ 미션 성공! 이제 트리에 달기',stamped:'🎄 트리에 달았어! 이 날 완료'}[st];
     detail.appendChild(h('div',{class:'panel',style:{padding:'10px 12px'}},
       h('div',{style:{display:'flex',gap:'10px',alignItems:'center'}},h('img',{src:icon,alt:'',style:{width:'56px'}}),
         h('div',{style:{flex:'1'}},h('div',{class:'small',text:(PLAN.findIndex(p=>p[0]===d)+1)+'일차 · '+fmt(d)+' '+wday(d)+(kind==='space'?' · 새 공간 오픈':' · 마을 미션')}),h('b',{text:DAYS[d].name}),h('div',{style:{fontSize:'11px',marginTop:'2px'},text:how}),h('div',{style:{fontSize:'10.5px',marginTop:'4px',whiteSpace:'pre-line',lineHeight:'1.6',color:'#6A4A30'},text:DAYS[d].desc}))),
@@ -3091,7 +3091,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796218646';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796218761';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
