@@ -1088,7 +1088,9 @@ const XWF={xred:1,xstripe:1,xplaid:1,xparquet:1};const XUNLOCK='1210';
 // 크리스마스 한정: 날짜를 적으면 그날부터 방 단장하기에 보임 (안 적으면 XUNLOCK부터)
 const XOPEN={};
 // 신상품 입고일 (그 전엔 숨김, 입고 후 3일간 NEW)
-const NEW_IN={kotatsu:'1123',bear:'1123',monstera:'1123',projector:'1123',x_chair:'1123',x_globe:'1123',x_rug:'1123',x_lights:'1123'};
+Object.assign(FURN,{mirror:['전신거울',8,0,34,1.84,'floor',14],vanity:['화장대',14,0,60,1.223,'floor',30],drying:['빨래건조대',6,0,70,.965,'floor',28],fridge:['미니 냉장고',12,0,48,1.42,'floor',30],
+ piano:['업라이트 피아노',20,0,74,1.122,'floor',36],aquarium:['어항',16,0,60,1.243,'floor',30],gaming:['게임 코너',14,0,76,.978,'floor',40],cattower:['캣타워',15,0,50,1.544,'floor',26]});
+const NEW_IN={kotatsu:'1123',bear:'1123',monstera:'1123',projector:'1123',x_chair:'1123',x_globe:'1123',x_rug:'1123',x_lights:'1123',mirror:'1205',vanity:'1205',drying:'1205',fridge:'1205',piano:'1205',aquarium:'1205',gaming:'1205',cattower:'1205'};
 function newDays(k){const d=NEW_IN[k];if(!d)return -1;const a=new Date(2026,+d.slice(0,2)-1,+d.slice(2)),b=new Date(2026,+todayKey().slice(0,2)-1,+todayKey().slice(2));return Math.round((b-a)/864e5);}
 function xShown(k){return todayKey()>=(XOPEN[k]||XUNLOCK);}
 
@@ -3093,7 +3095,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796366679';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796371036';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
