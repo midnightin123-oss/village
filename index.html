@@ -2058,12 +2058,12 @@ async function openVote(){if(todayKey()<'1125'){toast('🔒 화이트보드가 �
 
 // ================= MY ROOM =================
 const ROOM={cols:10,rows:6,wallH:140};const ROOM_BIG={cols:14,rows:8};const EXPAND_PRICE=30,EXPAND_FROM='1123';
-function roomCap(rm){return rm&&rm.big?40:24;}
+function roomCap(rm){return rm&&rm.big?60:36;}
 function expandOpen(){return isAdmin()||todayKey()>=EXPAND_FROM;}
-function openExpand(owner){const c=S.me.coins||0;modal([h('div',{style:{textAlign:'center'}},h('div',{style:{fontSize:'46px'},text:'🔨🏠'}),h('h2',{text:'방 확장 공사'}),h('p',{class:'small',text:'방이 가로 14칸 × 세로 8칸으로 넓어지고\n가구를 40개까지 놓을 수 있어!\n놓아둔 가구는 그대로 있어'})),
+function openExpand(owner){const c=S.me.coins||0;modal([h('div',{style:{textAlign:'center'}},h('div',{style:{fontSize:'46px'},text:'🔨🏠'}),h('h2',{text:'방 확장 공사'}),h('p',{class:'small',text:'방이 가로 14칸 × 세로 8칸으로 넓어지고\n가구를 60개까지 놓을 수 있어!\n놓아둔 가구는 그대로 있어'})),
   h('button',{class:'btn-g',disabled:c<EXPAND_PRICE,style:{width:'100%',height:'52px',fontSize:'16px'},onclick:async e=>{if((S.me.coins||0)<EXPAND_PRICE){toast('눈송이가 모자라… 🥲');return;}e.currentTarget.disabled=true;const ok=await saveMe({coins:(S.me.coins||0)-EXPAND_PRICE,room:Object.assign({},S.me.room||{},{big:true})});if(!ok)return;track('expand');refreshCoins&&refreshCoins();closeModal();
     const ov=h('div',{class:'expand-ov'},h('div',{class:'expand-ham',text:'🔨'}),h('b',{text:'뚝딱뚝딱… 공사 중'}));app.appendChild(ov);sfx('pop');setTimeout(()=>sfx('pop'),400);setTimeout(()=>sfx('pop'),800);
-    setTimeout(()=>{ov.remove();S.editRoom=true;enterRoom(owner);sfx('ding');topNote('🏠 공사 완료! 방이 넓어졌어 (가구 40개까지)');},1600);},text:c<EXPAND_PRICE?'눈송이가 모자라 🥲 (❄'+EXPAND_PRICE+')':'❄ '+EXPAND_PRICE+' 내고 공사 시작'})]);}
+    setTimeout(()=>{ov.remove();S.editRoom=true;enterRoom(owner);sfx('ding');topNote('🏠 공사 완료! 방이 넓어졌어 (가구 60개까지)');},1600);},text:c<EXPAND_PRICE?'눈송이가 모자라 🥲 (❄'+EXPAND_PRICE+')':'❄ '+EXPAND_PRICE+' 내고 공사 시작'})]);}
 function enterRoom(owner){stopLoop();clearPeers();S.scene='room';S.arg=owner;const isMine=owner===(S.uid||'local');
   const prof=isMine?S.me:S.profiles[owner];const rm=(prof&&prof.room)||{};const items=(rm.items||[]).map(it=>Object.assign({},it));
   const R=tileRoom({cols:rm.big?ROOM_BIG.cols:ROOM.cols,rows:rm.big?ROOM_BIG.rows:ROOM.rows,wallH:ROOM.wallH,floor:rm.floor||'wood',wall:rm.wall||'stripe',floorTile:rm.floor==='checker'?44:96,wallTile:90,items:[]});
@@ -2113,7 +2113,7 @@ function editPanel(items,redraw,owner){let tab=editPanel.tab||'furn';
   if(editPanel.fold)return wrap;
   const tabs=h('div',{style:{display:'flex',gap:'6px',marginBottom:'10px'}},[['furn','가구'],['wall','벽지'],['floor','바닥']].map(([k,l])=>h('button',{class:k===tab?'btn-g':'btn-c',style:{padding:'5px 12px',fontSize:'12px'},onclick:()=>{editPanel.tab=k;wrap.replaceWith(editPanel(items,redraw,owner));},text:l})));
   wrap.appendChild(tabs);
-  if(owner===myId()&&!(S.me.room&&S.me.room.big)&&expandOpen())wrap.appendChild(h('button',{class:'expand-btn',onclick:()=>openExpand(owner)},h('span',{text:'🔨 방 확장 공사'}),h('small',{text:'14×8칸 · 가구 40개 · ❄'+EXPAND_PRICE})));
+  if(owner===myId()&&!(S.me.room&&S.me.room.big)&&expandOpen())wrap.appendChild(h('button',{class:'expand-btn',onclick:()=>openExpand(owner)},h('span',{text:'🔨 방 확장 공사'}),h('small',{text:'14×8칸 · 가구 60개 · ❄'+EXPAND_PRICE})));
   const room=Object.assign({},S.me.room||{});
   if(tab==='wall'||tab==='floor'){const opts=tab==='wall'?WALLS:FLOORS;const g=h('div',{style:{display:'flex',gap:'10px',flexWrap:'wrap'}});
     for(const k in opts){if(XWF[k]&&!xShown(k))continue;const xl=XWF[k]&&todayKey()<XUNLOCK;g.appendChild(h('button',{class:'btn-c'+(xl?' xlock':''),disabled:xl,style:{display:'flex',flexDirection:'column',alignItems:'center',gap:'4px',padding:'6px',borderRadius:'12px',outline:(room[tab]||(tab==='wall'?'stripe':'wood'))===k?'3px solid #D9483B':'none'},onclick:()=>{room[tab]=k;room.items=items.map(x=>Object.assign({},x));S.me.room=room;saveMe({room});S.editRoom=true;enterRoom(owner);}},
@@ -3093,7 +3093,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796220238';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796366679';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
