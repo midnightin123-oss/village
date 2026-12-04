@@ -1090,6 +1090,7 @@ const XOPEN={};
 // 신상품 입고일 (그 전엔 숨김, 입고 후 3일간 NEW)
 Object.assign(FURN,{mirror:['전신거울',8,0,34,1.84,'floor',14],vanity:['화장대',14,0,60,1.223,'floor',30],drying:['빨래건조대',6,0,70,.965,'floor',28],fridge:['미니 냉장고',12,0,48,1.42,'floor',30],
  piano:['업라이트 피아노',20,0,74,1.122,'floor',36],aquarium:['어항',16,0,60,1.243,'floor',30],gaming:['게임 코너',14,0,76,.978,'floor',40],cattower:['캣타워',15,0,50,1.544,'floor',26]});
+const AD_FRONT=['1205'];
 const NEW_IN={kotatsu:'1123',bear:'1123',monstera:'1123',projector:'1123',x_chair:'1123',x_globe:'1123',x_rug:'1123',x_lights:'1123',mirror:'1205',vanity:'1205',drying:'1205',fridge:'1205',piano:'1205',aquarium:'1205',gaming:'1205',cattower:'1205'};
 function newDays(k){const d=NEW_IN[k];if(!d)return -1;const a=new Date(2026,+d.slice(0,2)-1,+d.slice(2)),b=new Date(2026,+todayKey().slice(0,2)-1,+todayKey().slice(2));return Math.round((b-a)/864e5);}
 function xShown(k){return todayKey()>=(XOPEN[k]||XUNLOCK);}
@@ -2824,8 +2825,8 @@ function npFonts(){if(document.getElementById('npfont'))return;const l=document.
 async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{class:'np-loading',text:'📰 윤전기 돌리는 중…'});modal([loading]);
   const p=await makePaper(k);if(!opt.preview&&!p.frozen&&p.k<=realKey()&&!isTest()&&S.db&&!S.solo){(async()=>{try{const c=await S.db.doc(NS+'meta/daily_'+p.k).get();const cd=c.exists?c.data():null;if(cd&&cd.snap)return;await publishPaper(p.k,{snap:p.inputs});}catch(e){}})();}const nm=([u,q])=>q.name||'소녀';const y=p.y;const R=p.R;const fy=fmt(y);
   const lv=snowLevel();const wx=lv>.7?['☃️','함박눈']:lv>.3?['❄️','눈발']:lv>0?['🌨️','첫눈 예감']:['🍂','맑고 쌀쌀'];
-  const SEC=[['A1','1면'],['A2','마을'],['A3','사건·경제'],['A4','오피니언·생활']];const ARR=Object.keys(NEW_IN).filter(x=>NEW_IN[x]===p.k&&FURN[x]);if(ARR.length&&p.k>'1118')SEC.push(['A5','광고']);
-  const run=i=>h('div',{class:'np-run'},h('span',{text:SEC[i][0]}),h('b',{text:'The Village Daily'}),h('span',{text:enDate(p.k,true)}));
+  const SEC=[['A1','1면'],['A2','마을'],['A3','사건·경제'],['A4','오피니언·생활']];const ARR=Object.keys(NEW_IN).filter(x=>NEW_IN[x]===p.k&&FURN[x]);if(ARR.length&&p.k>'1118')SEC.push(['A5','광고']);const adFront=AD_FRONT.includes(p.k)&&SEC.length===5;if(adFront){SEC.splice(0,5,['A1','광고'],['A2','1면 뉴스'],['A3','마을'],['A4','사건·경제'],['A5','오피니언·생활']);}
+  const run=i=>{i=adFront?(i===4?0:i+1):i;return h('div',{class:'np-run'},h('span',{text:SEC[i][0]}),h('b',{text:'The Village Daily'}),h('span',{text:enDate(p.k,true)}));};
   const flag=(en,kr)=>h('div',{class:'np-flag'},h('div',{class:'np-flag-en',text:en}),h('div',{class:'np-flag-kr',text:kr}));
   const hd=(t,c)=>h('h3',{class:'np-h3'+(c?' '+c:''),text:t});
   const pages=[];let go=()=>{};
@@ -2962,7 +2963,8 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
     pages.push([run(4),h('div',{class:'np-ad5'},h('div',{class:'ad5-top',text:'ADVERTISEMENT'}),h('div',{class:'ad5-hd'},h('b',{text:'NEW ARRIVALS'}),h('span',{text:'신상 가구 입고!'})),
       h('div',{class:'ad5-date',text:fmt(p.k)+'('+W+') 오늘부터 · 방 단장하기에서 만나요'}),
       h('div',{class:'ad5-grid'},ARR.map(x=>h('div',{class:'ad5-it'},h('i',{text:'NEW'}),h('img',{src:IMG('f_'+x),alt:''}),h('b',{text:FURN[x][0]}),h('span',{text:'❄ '+FURN[x][1]})))),
-      h('div',{class:'ad5-ft'},h('b',{text:'빌리지 가구점'}),h('span',{text:'추운 겨울, 방에 온기를 들이세요 🧡'}),h('small',{text:'※ 신문 보고 왔다고 하면… 아무 혜택 없습니다'})))]);}
+      h('div',{class:'ad5-ft'},h('b',{text:p.k>='1205'?'방 단장하기':'빌리지 가구점'}),h('span',{text:'추운 겨울, 방에 온기를 들이세요 🧡'}),h('small',{text:'※ 신문 보고 왔다고 하면… 아무 혜택 없습니다'})))]);}
+  if(adFront){const ad=pages.pop(),nw=pages[0];ad[0]=nw[0];nw[0]=run(0);pages.unshift(ad);}
   // ── BOOK (page flip)
   const N=pages.length;let cur=0,busy=false;
   const leaves=pages.map((c,i)=>{const sc=h('div',{class:'np-scroll'},c);const lf=h('div',{class:'np-leaf'+(i===0?' front':'')},sc,h('div',{class:'np-shade'}),i<N-1?h('button',{class:'np-curl','aria-label':'다음 면',onclick:()=>go(cur+1)}):null);lf.style.zIndex=N-i;lf._sc=sc;return lf;});
@@ -3095,7 +3097,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796371036';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796401940';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
