@@ -932,6 +932,26 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .nametag.fx-star::before,.nametag.fx-star::after{content:'✦';position:absolute;top:50%;font-size:12px;color:#FFD54A;text-shadow:0 0 4px #FFB300;animation:fxblink 1.2s ease-in-out infinite;pointer-events:none}
 .nametag.fx-star::before{left:-12px;margin-top:-9px}.nametag.fx-star::after{right:-12px;margin-top:-9px;animation-delay:.6s}
 @keyframes fxblink{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+
+/* gacha color ad */
+.np-gad{background:linear-gradient(160deg,#FFE3EC 0%,#FFF4C7 45%,#D9F2FF 100%);border:3px solid #E2487A;border-radius:10px;padding:10px 10px 8px;color:#3A2230;filter:none!important}
+.np-gad *{filter:none!important}
+.gad-top{font-size:10px;letter-spacing:.18em;text-align:center;color:#C2185B;font-weight:800}
+.gad-hd{text-align:center;margin:4px 0 6px}
+.gad-hd b{display:block;font-family:Georgia,serif;font-size:27px;font-style:italic;color:#E2487A;text-shadow:2px 2px 0 #FFD54A;line-height:1.1}
+.gad-hd span{display:inline-block;margin-top:5px;background:#3A2230;color:#FFE3EC;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.gad-mid{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.7);border-radius:10px;padding:8px}
+.gad-mach{width:70px;image-rendering:pixelated;flex:none}
+.gad-where{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.4}
+.gad-where b{color:#C2185B;font-size:12.5px}
+.gad-sub{margin:9px 0 5px;font-weight:900;font-size:13px;text-align:center;color:#7A3BB0}
+.gad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gad-it{background:#fff;border:2px solid #F3B6CB;border-radius:10px;padding:5px 2px;text-align:center}
+.gad-it img{height:56px;width:auto;max-width:90%;object-fit:contain}
+.gad-it b{display:block;font-size:11px;margin-top:2px}
+.gad-fx{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;padding:10px 4px 4px}
+.gad-fx .nametag{position:relative;left:auto;bottom:auto;transform:none;font-size:11px}
+.gad-ft{text-align:center;margin-top:8px;font-size:10.5px;color:#7A5A66}
 </style>
 </head>
 <body>
@@ -1881,7 +1901,7 @@ function cardFlow(){if(cardsOpen()&&!isAdmin()){toast('📮 카드 배달 마감
   composeText('🎄 '+p.name+'에게','올해 고마웠던 거, 하고 싶었던 말…',400,async t=>{const ok=await sendThing('card',u,{m:t,c:1+(hashN(u)%4)});if(!ok)return;closeModal();sfx('ding');toast('📮 부쳤어! 12.19 저녁 5시에 도착해요 · '+progressTxt('card'));if(needAll('card'))missionEvent('cards');},
     h('div',null,h('div',{class:'card-note'},h('b',{text:'🔒 이 카드는 12/19 저녁 5시에 우체통에 도착해.'}),h('span',{text:'그때 다 같이 모여서 읽자! 💌'})),h('div',{class:'small',style:{textAlign:'center',marginBottom:'6px'},text:old?'이미 쓴 카드를 고쳐 쓰는 중':'최대 400자'})));},u=>sentTo('card',u));}
 // ===== 광장 가챠 =====
-const GACHA_PRICE=10;const GACHA_OPEN='9999';const GACHA_POS={x:300,y:1935};
+const GACHA_PRICE=10;const GACHA_OPEN='1208';const GACHA_AD=['1208'];const GACHA_POS={x:300,y:1935};
 const FX={snow:['❄️ 눈 내리는 이름표','머리 위로 눈이 소복소복'],gold:['✨ 황금 이름표','이름표가 금빛으로 번쩍'],rainbow:['🌈 무지개 이름표','이름표가 무지개색으로 흘러가'],heart:['💗 하트 뿅뿅','머리 위로 하트가 퐁퐁'],star:['⭐ 반짝이 별','이름표 양옆에 별이 반짝']};
 const GACHA_FURN=['g_trophy','g_snowman','g_toad','g_unicorn','g_capsule','g_disco'];// 가챠 한정 가구 (상점에선 숨김)
 function gachaOpen(){return todayKey()>=GACHA_OPEN||isAdmin();}
@@ -2909,7 +2929,7 @@ function npFonts(){if(document.getElementById('npfont'))return;const l=document.
 async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{class:'np-loading',text:'📰 윤전기 돌리는 중…'});modal([loading]);
   const p=await makePaper(k);if(!opt.preview&&!p.frozen&&p.k<=realKey()&&!isTest()&&S.db&&!S.solo){(async()=>{try{const c=await S.db.doc(NS+'meta/daily_'+p.k).get();const cd=c.exists?c.data():null;if(cd&&cd.snap)return;await publishPaper(p.k,{snap:p.inputs});}catch(e){}})();}const nm=([u,q])=>q.name||'소녀';const y=p.y;const R=p.R;const fy=fmt(y);
   const lv=snowLevel();const wx=lv>.7?['☃️','함박눈']:lv>.3?['❄️','눈발']:lv>0?['🌨️','첫눈 예감']:['🍂','맑고 쌀쌀'];
-  const SEC=[['A1','1면'],['A2','마을'],['A3','사건·경제'],['A4','오피니언·생활']];const ARR=Object.keys(NEW_IN).filter(x=>NEW_IN[x]===p.k&&FURN[x]);if(ARR.length&&p.k>'1118')SEC.push(['A5','광고']);const adFront=AD_FRONT.includes(p.k)&&SEC.length===5;if(adFront){SEC.splice(0,5,['A1','광고'],['A2','1면 뉴스'],['A3','마을'],['A4','사건·경제'],['A5','오피니언·생활']);}
+  const SEC=[['A1','1면'],['A2','마을'],['A3','사건·경제'],['A4','오피니언·생활']];const ARR=Object.keys(NEW_IN).filter(x=>NEW_IN[x]===p.k&&FURN[x]);if(ARR.length&&p.k>'1118')SEC.push(['A5','광고']);else if(GACHA_AD.includes(p.k))SEC.push(['A5','광고']);const adFront=(AD_FRONT.includes(p.k)||GACHA_AD.includes(p.k))&&SEC.length===5;if(adFront){SEC.splice(0,5,['A1','광고'],['A2','1면 뉴스'],['A3','마을'],['A4','사건·경제'],['A5','오피니언·생활']);}
   const run=i=>{i=adFront?(i===4?0:i+1):i;return h('div',{class:'np-run'},h('span',{text:SEC[i][0]}),h('b',{text:'The Village Daily'}),h('span',{text:enDate(p.k,true)}));};
   const flag=(en,kr)=>h('div',{class:'np-flag'},h('div',{class:'np-flag-en',text:en}),h('div',{class:'np-flag-kr',text:kr}));
   const hd=(t,c)=>h('h3',{class:'np-h3'+(c?' '+c:''),text:t});
@@ -3048,6 +3068,15 @@ async function openPaper(k,opt){opt=opt||{};npFonts();const loading=h('div',{cla
       h('div',{class:'ad5-date',text:fmt(p.k)+'('+W+') 오늘부터 · 방 단장하기에서 만나요'}),
       h('div',{class:'ad5-grid'},ARR.map(x=>h('div',{class:'ad5-it'},h('i',{text:'NEW'}),h('img',{src:IMG('f_'+x),alt:''}),h('b',{text:FURN[x][0]}),h('span',{text:'❄ '+FURN[x][1]})))),
       h('div',{class:'ad5-ft'},h('b',{text:p.k>='1205'?'방 단장하기':'빌리지 가구점'}),h('span',{text:'추운 겨울, 방에 온기를 들이세요 🧡'}),h('small',{text:'※ 신문 보고 왔다고 하면… 아무 혜택 없습니다'})))]);}
+  if(GACHA_AD.includes(p.k)&&!ARR.length)pages.push([run(4),h('div',{class:'np-gad'},
+      h('div',{class:'gad-top',text:'ADVERTISEMENT · 오늘 새벽 1시 30분 오픈'}),
+      h('div',{class:'gad-hd'},h('b',{text:'NEW! 빌리지 가챠 등장'}),h('span',{text:'🎰 ❄10 넣고 돌려돌려 캡슐 깨기!'})),
+      h('div',{class:'gad-mid'},h('img',{class:'gad-mach',src:IMG('p_gacha'),alt:'가챠 머신'}),h('div',{class:'gad-where'},h('b',{text:'📍 어디서?'}),h('span',{text:'숙소동 Broadway 길, 벚꽃나무 옆. 집에서 나오면 바로 보여!'}),h('b',{text:'🎁 뭐가 나와?'}),h('span',{text:'가챠 한정 가구 6종 · 이름표 이펙트 5종 · 한 번 더 · 그리고… 꽝'}))),
+      h('div',{class:'gad-sub',text:'🏆 가챠에서만 나오는 한정 가구'}),
+      h('div',{class:'gad-grid'},GACHA_FURN.map(x=>h('div',{class:'gad-it'},h('img',{src:IMG('f_'+x),alt:''}),h('b',{text:FURN[x][0]})))),
+      h('div',{class:'gad-sub',text:'✨ 이름표 이펙트'}),
+      h('div',{class:'gad-fx'},Object.keys(FX).map(k=>h('span',{class:'nametag pill fx-'+k,text:FX[k][0]}))),
+      h('div',{class:'gad-ft'},h('small',{text:'※ 꽝 나와도 환불은 없습니다. 사장님은 "원래 다 그래"라고 합니다.'})))]);
   if(adFront){const ad=pages.pop(),nw=pages[0];ad[0]=nw[0];nw[0]=run(0);pages.unshift(ad);}
   // ── BOOK (page flip)
   const N=pages.length;let cur=0,busy=false;
@@ -3181,7 +3210,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796660909';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796661077';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
