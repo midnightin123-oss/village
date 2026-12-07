@@ -2887,7 +2887,7 @@ function memoOrder(){const R0=Math.random;const pk=MEMO_MENU.map((_,i)=>i).sort(
   else if(tw<.55){const i=pk.find(x=>x<2);const o=i===0?1:0;if(i!=null&&q[i]>=1){q[i]--;q[o]=(q[o]||0)+1;t+=' 아니다, '+nmOf(i)+' 하나는 '+(o===0?'김치로':'된장으로')+' 바꿔주세요.';}}
   else if(tw<.8){const rest=MEMO_MENU.map((_,i)=>i).filter(i=>!q[i]);if(rest.length){const i=rest[Math.floor(R0()*rest.length)];q[i]=1;t+=' 아 그리고 '+nmOf(i)+' 하나 추가요!';}}
   return {t,q};}
-const JOB_MAP={'1209':'forge','1210':'books','1211':'lost','1212':'parcel','1213':'dance','1214':'rx','1215':'ticket','1216':'montage','1217':'seat','1218':'cue','1130':'memo','1129':'rude','1116':'trash','1117':'cat','1118':'leaves','1119':'cat','1120':'deliver','1121':'serve','1122':'coffee','1123':'phone','1124':'dish','1125':'mail','1126':'bulb','1127':'orn'};
+const JOB_MAP={'1209':'books','1210':'forge','1211':'parcel','1212':'lost','1213':'rx','1214':'dance','1215':'cue','1216':'ticket','1217':'montage','1218':'seat','1130':'memo','1129':'rude','1116':'trash','1117':'cat','1118':'leaves','1119':'cat','1120':'deliver','1121':'serve','1122':'coffee','1123':'phone','1124':'dish','1125':'mail','1126':'bulb','1127':'orn'};
 function jobOf(k){if(JOB_MAP[k])return JOB_MAP[k];const order=k>='1201'?['snow','orn','cat','mail','bulb','trash','snow','leaves']:['leaves','cat','mail','bulb','trash','orn'];const i=Math.max(0,DAY_KEYS.indexOf(k)+((+k.slice(2))%3));return order[i%order.length];}
 const JOB_PAY=10;
 const JOB_PLACE={village:'마을',pub:'🍻 펍',writers:'✍️ 회의실',cafe:'☕ 카페',diner:'🍲 식당',gallery:'🖼️ 미술관',books:'📚 서점',police:'🚓 경찰서',post:'📮 우체국',studio:'🕺 연습실',clinic:'🏥 병원'};const SCB={gallery:'museum',studio:'gym'};
@@ -3358,7 +3358,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796662412';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796662615';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
