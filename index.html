@@ -1511,7 +1511,7 @@ const TREES=[];(function(){let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483
   [[200,440],[1380,480],[180,1250],[470,1100],[140,1330],[600,1560],[880,1300],[1180,1320],[1460,1750],[1180,1700],[880,2050],[1170,2080],[560,2000],[620,1880],[30,1640],[1200,600],[1350,760],[1120,1280],[1300,1300],[1420,1440],[1180,1450],[520,2190],[1080,2210],[1300,2240],[1440,2190],[600,1500],[960,1820],[230,620],[1330,620]].forEach(p=>add(p[0],p[1]));})();
 function clearOf(x,y,pad){for(const b of B){const hh=b.w*b.ar;if(Math.abs(x-b.cx)<b.w/2+pad&&y>b.base-hh-10&&y<b.base+70)return false;}for(const q of HOUSES){if(Math.abs(x-q.cx)<HOUSE_W/2+pad&&y>q.base-HOUSE_W*HOUSE_AR-10&&y<q.base+60)return false;}for(const p of PATHS){if(p.c)continue;if(x>p.x-14&&x<p.x+p.w+14&&y>p.y-4&&y<p.y+p.h+20)return false;}return Math.hypot(x-PLAZA.x,y-PLAZA.y)>PLAZA.r+30;}
 {const front=(x,y)=>B.some(b=>!b.hidden&&Math.abs(x-b.cx)<b.w/2+60&&y>=b.base&&y<b.base+210);const keep=TREES.filter(t=>clearOf(t.x,t.y,40)&&!front(t.x,t.y));TREES.length=0;keep.forEach(t=>TREES.push(t));}
-TREES.push({x:222,y:1922,v:2});
+{const i=TREES.findIndex(t=>t.x===560&&t.y===2000);if(i>=0)TREES.splice(i,1);}
 const LAMPS=[[690,1100],[870,1100],[690,1400],[870,1400],[690,1850],[870,1850],[690,2160],[870,2160],[520,560],[1012,578],[520,860],[1040,860]];
 const _P0=null;
 const BENCHES=[[560,700],[1000,700],[640,980],[920,980]];
@@ -1540,12 +1540,12 @@ function enterVillage(spawn,after){if(TR.mode==='ride'){TR.mode='loop';TR.hold=f
   HOUSES.forEach((hh,i)=>{world.appendChild(h('img',{class:'spr',src:IMG('h_'+i),alt:'집',style:{left:hh.cx+'px',top:(hh.base+4)+'px',width:HOUSE_W+'px',zIndex:String(hh.base)}}));const r=res[i];const mine=r&&r[0]===(S.uid||'local');
     world.appendChild(h('div',{class:'sign pill'+(mine?' open':''),style:{left:hh.cx+'px',top:(hh.base+16)+'px',zIndex:String(hh.base+1)},text:r?(mine?'우리 집':r[1].name+'네'):'빈 집'}));
     if(mine){const n=mailCount();if(n)world.appendChild(h('div',{class:'mb-flag',style:{left:(hh.cx-HOUSE_W*.36)+'px',top:(hh.base-44)+'px',zIndex:String(hh.base+3)},text:'📮 '+n}));}});
-  world.appendChild(h('div',{class:'sign pill wood',style:{left:'470px',top:'1915px',zIndex:'1960'},text:'Broadway · 숙소동'}));
+  world.appendChild(h('div',{class:'sign pill wood',style:{left:'360px',top:'1915px',zIndex:'1960'},text:'Broadway · 숙소동'}));
   TREES.forEach(t=>world.appendChild(treeEl(t,sea==='party'?'party':sea)));
   LAMPS.forEach(l=>world.appendChild(h('img',{class:'spr',src:IMG(sea==='autumn'?'p_lamp':'p_lamp_w'),alt:'',style:{left:l[0]+'px',top:(l[1]+2)+'px',width:'32px',zIndex:String(l[1])}})));
   BENCHES.forEach(b=>world.appendChild(h('img',{class:'spr',src:IMG(sea==='party'?'p_bench_w':'p_bench'),alt:'',style:{left:b[0]+'px',top:(b[1]+4)+'px',width:'72px',zIndex:String(b[1])}})));
   FLOWERS.forEach(f=>world.appendChild(h('img',{class:'spr',src:IMG(sea==='autumn'?'p_flowerbed':'p_bush'),alt:'',style:{left:f[0]+'px',top:(f[1]+4)+'px',width:'64px',zIndex:String(f[1]),filter:sea==='autumn'?'none':(sea==='party'?'saturate(0) brightness(1.8)':'saturate(.5)')}})));
-  if(gachaOpen()){world.appendChild(h('img',{class:'spr',src:IMG('p_gacha'),alt:'가챠 머신',style:{left:GACHA_POS.x+'px',top:GACHA_POS.y+'px',width:'60px',zIndex:String(GACHA_POS.y)}}));world.appendChild(h('div',{class:'sign pill open',style:{left:GACHA_POS.x+'px',top:(GACHA_POS.y+12)+'px',zIndex:'2600'},text:'🎰 가챠 ❄10'}));}
+  if(gachaOpen()){world.appendChild(h('img',{class:'spr',src:IMG('p_gacha'),alt:'가챠 머신',style:{left:GACHA_POS.x+'px',top:GACHA_POS.y+'px',width:'86px',zIndex:String(GACHA_POS.y)}}));world.appendChild(h('div',{class:'sign pill open',style:{left:GACHA_POS.x+'px',top:(GACHA_POS.y+12)+'px',zIndex:'2600'},text:'🎰 가챠 ❄10'}));}
   PROPS.forEach(p=>world.appendChild(h('img',{class:'spr',src:IMG('p_'+p[2]),alt:'',style:{left:p[0]+'px',top:(p[1]+3)+'px',width:p[3]+'px',zIndex:String(p[1])}})));
   // GIANT TREE with everyone's ornaments
   const th=TREE.w*1.498;const tw=h('div',{class:'spr',style:{left:TREE.x+'px',top:TREE.base+'px',width:TREE.w+'px',height:th+'px',zIndex:String(TREE.base)}});
@@ -1901,7 +1901,7 @@ function cardFlow(){if(cardsOpen()&&!isAdmin()){toast('📮 카드 배달 마감
   composeText('🎄 '+p.name+'에게','올해 고마웠던 거, 하고 싶었던 말…',400,async t=>{const ok=await sendThing('card',u,{m:t,c:1+(hashN(u)%4)});if(!ok)return;closeModal();sfx('ding');toast('📮 부쳤어! 12.19 저녁 5시에 도착해요 · '+progressTxt('card'));if(needAll('card'))missionEvent('cards');},
     h('div',null,h('div',{class:'card-note'},h('b',{text:'🔒 이 카드는 12/19 저녁 5시에 우체통에 도착해.'}),h('span',{text:'그때 다 같이 모여서 읽자! 💌'})),h('div',{class:'small',style:{textAlign:'center',marginBottom:'6px'},text:old?'이미 쓴 카드를 고쳐 쓰는 중':'최대 400자'})));},u=>sentTo('card',u));}
 // ===== 광장 가챠 =====
-const GACHA_PRICE=10;const GACHA_OPEN='1208';const GACHA_AD=['1208'];const GACHA_POS={x:300,y:1935};
+const GACHA_PRICE=10;const GACHA_OPEN='1208';const GACHA_AD=['1208'];const GACHA_POS={x:560,y:2010};
 const FX={snow:['❄️ 눈 내리는 이름표','머리 위로 눈이 소복소복'],gold:['✨ 황금 이름표','이름표가 금빛으로 번쩍'],rainbow:['🌈 무지개 이름표','이름표가 무지개색으로 흘러가'],heart:['💗 하트 뿅뿅','머리 위로 하트가 퐁퐁'],star:['⭐ 반짝이 별','이름표 양옆에 별이 반짝']};
 const GACHA_FURN=['g_trophy','g_snowman','g_toad','g_unicorn','g_capsule','g_disco'];// 가챠 한정 가구 (상점에선 숨김)
 function gachaOpen(){return todayKey()>=GACHA_OPEN||isAdmin();}
@@ -3210,7 +3210,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796661077';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796661220';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
