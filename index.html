@@ -1134,6 +1134,7 @@ const XWF={xred:1,xstripe:1,xplaid:1,xparquet:1};const XUNLOCK='1210';
 // 크리스마스 한정: 날짜를 적으면 그날부터 방 단장하기에 보임 (안 적으면 XUNLOCK부터)
 const XOPEN={};
 // 신상품 입고일 (그 전엔 숨김, 입고 후 3일간 NEW)
+Object.assign(FURN,{g_trophy:['황금 트로피',20,0,44,1.292,'floor',20],g_snowman:['금빛 눈사람',20,0,40,1.87,'floor',18],g_toad:['금두꺼비',20,0,56,.909,'floor',26],g_unicorn:['무지개 흔들목마',20,0,62,.978,'floor',30],g_capsule:['캡슐 의자',20,0,62,1.122,'floor',34],g_disco:['디스코볼',20,0,46,1.292,'floor',20]});
 Object.assign(FURN,{mirror:['전신거울',8,0,34,1.84,'floor',14],vanity:['화장대',14,0,60,1.223,'floor',30],drying:['빨래건조대',6,0,70,.965,'floor',28],fridge:['미니 냉장고',12,0,48,1.42,'floor',30],
  piano:['업라이트 피아노',20,0,74,1.122,'floor',36],aquarium:['어항',16,0,60,1.243,'floor',30],gaming:['게임 코너',14,0,76,.978,'floor',40],cattower:['캣타워',15,0,50,1.544,'floor',26]});
 const AD_FRONT=['1205'];
@@ -1882,7 +1883,7 @@ function cardFlow(){if(cardsOpen()&&!isAdmin()){toast('📮 카드 배달 마감
 // ===== 광장 가챠 =====
 const GACHA_PRICE=10;const GACHA_OPEN='9999';const GACHA_POS={x:300,y:1935};
 const FX={snow:['❄️ 눈 내리는 이름표','머리 위로 눈이 소복소복'],gold:['✨ 황금 이름표','이름표가 금빛으로 번쩍'],rainbow:['🌈 무지개 이름표','이름표가 무지개색으로 흘러가'],heart:['💗 하트 뿅뿅','머리 위로 하트가 퐁퐁'],star:['⭐ 반짝이 별','이름표 양옆에 별이 반짝']};
-const GACHA_FURN=[];// 가챠 한정 가구 키 (FURN에 등록, 상점에선 숨김)
+const GACHA_FURN=['g_trophy','g_snowman','g_toad','g_unicorn','g_capsule','g_disco'];// 가챠 한정 가구 (상점에선 숨김)
 function gachaOpen(){return todayKey()>=GACHA_OPEN||isAdmin();}
 function gachaRoll(){const r=Math.random();if(r<.45)return {t:'miss'};if(r<.60)return {t:'again'};
   if(GACHA_FURN.length&&r>=.85)return {t:'furn',f:GACHA_FURN[Math.floor(Math.random()*GACHA_FURN.length)]};const ks=Object.keys(FX);return {t:'fx',fx:ks[Math.floor(Math.random()*ks.length)]};}
@@ -2206,7 +2207,7 @@ function editPanel(items,redraw,owner){let tab=editPanel.tab||'furn';
       h('div',{class:'xsw',style:{width:'60px',height:'44px',borderRadius:'8px',border:'2px solid #5A3A22',backgroundImage:'url('+IMG('t_'+k)+')',backgroundSize:'60px'}}),h('span',{style:{fontSize:'11px'},text:xl?'🎄 '+fmt(XUNLOCK)+' 공개':(XWF[k]?'🎄 ':'')+opts[k]})));}
     wrap.appendChild(g);}
   else{const shop=h('div',{class:'shop'});
-    const _reg=Object.keys(FURN).filter(k=>!FURN[k][2]);for(const k in FURN){const f=FURN[k];const [n,price,unlock]=f;const preL=!unlock&&todayKey()<'1119'&&_reg.indexOf(k)%2===1;if(preL){shop.appendChild(h('button',{disabled:true},h('span',{class:'badge',text:'11.19 입고'}),h('img',{class:'it xsil',src:IMG('f_'+k),alt:''}),h('span',{text:n}),h('span',{class:'small',style:{fontSize:'9px'},text:'정식 오픈 때 입고'})));continue;}if(unlock&&!xShown(k))continue;if(NEW_IN[k]&&todayKey()<NEW_IN[k])continue;const locked=unlock&&todayKey()<unlock;const isNew=newDays(k)>=0&&newDays(k)<3;
+    const _reg=Object.keys(FURN).filter(k=>!FURN[k][2]&&!GACHA_FURN.includes(k));for(const k in FURN){if(GACHA_FURN.includes(k))continue;const f=FURN[k];const [n,price,unlock]=f;const preL=!unlock&&todayKey()<'1119'&&_reg.indexOf(k)%2===1;if(preL){shop.appendChild(h('button',{disabled:true},h('span',{class:'badge',text:'11.19 입고'}),h('img',{class:'it xsil',src:IMG('f_'+k),alt:''}),h('span',{text:n}),h('span',{class:'small',style:{fontSize:'9px'},text:'정식 오픈 때 입고'})));continue;}if(unlock&&!xShown(k))continue;if(NEW_IN[k]&&todayKey()<NEW_IN[k])continue;const locked=unlock&&todayKey()<unlock;const isNew=newDays(k)>=0&&newDays(k)<3;
       shop.appendChild(h('button',{disabled:locked||(!unlock&&(S.me.coins||0)<price),onclick:()=>{if(items.length>=roomCap(S.me.room)){toast('가구는 '+roomCap(S.me.room)+'개까지!'+(S.me.room&&S.me.room.big?'':' 🔨 확장 공사하면 40개'));return;}
         const wall=f[5]==='wall';items.push({k,x:Math.round(80+Math.random()*360),y:wall?100:Math.round(ROOM.wallH+60+Math.random()*180)});S.sel=items.length-1;track('furn');
         S.me.room=Object.assign({},S.me.room||{},{items:items.map(x=>Object.assign({},x))});saveMe({room:S.me.room,coins:(S.me.coins||0)-(unlock?0:price)}).then(()=>missionEvent('furn'));redraw();refreshCoins();wrap.replaceWith(editPanel(items,redraw,owner));}},
@@ -3180,7 +3181,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796660526';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796660909';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
