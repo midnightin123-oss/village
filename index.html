@@ -1010,6 +1010,8 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .mg-cues{background:#1E1E28;color:#FFE9A8;border-radius:10px;padding:10px 14px;font-weight:800;line-height:1.7;font-family:monospace}
 
 .mg-arrow.txt{font-size:20px;font-weight:900}
+
+.villa-plate{position:absolute;transform:translateX(-50%);z-index:6;background:#FFF6DA;border:2px solid #8B5A2B;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:900;color:#5A3A22;white-space:nowrap;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1309,6 +1311,7 @@ function adminMenu(){const test=!!S.testDay;const sel=h('select',{class:'txt'});
       test?h('button',{class:'btn-c',onclick:()=>{lsSet(sbKey(),{});lsSet('pv6_opened_t',[]);setMode(S.testDay);toast('🧹 테스트 기록 싹 지우기!');},text:'🧹 테스트 기록 싹 지우기'}):null),
     h('button',{class:'btn-c',style:{width:'100%',marginTop:'10px',height:'40px'},onclick:()=>{closeModal();openPaper(nextDay(realKey()),{preview:true});},text:'🗞️ 발행 예정 신문 미리보기 · 발행 ('+fmt(nextDay(realKey()))+')'}),
     h('button',{class:'btn-c',style:{width:'100%',marginTop:'10px',height:'40px'},onclick:()=>{closeModal();openTipBox();},text:'📮 제보함 보기 (나만 보여)'}),
+    h('button',{class:'btn-c',style:{width:'100%',marginTop:'10px',height:'40px'},onclick:()=>{closeModal();enterVilla('living');},text:'🏠 별장 미리보기 (나만)'}),
     h('button',{class:'btn-c',style:{width:'100%',marginTop:'10px',height:'40px'},onclick:()=>{if(isTest()){toast('테스트 모드 끄고 해줘!');return;}const t=realKey();const ks=DAY_KEYS.filter(k=>k<=t&&k!=='1129'&&!(S.me.done||{})[k]);if(!ks.length){toast('이미 다 클리어했어 😎');return;}
       const done=Object.assign({},S.me.done||{});let orns=(S.me.orns||[]).slice();ks.forEach(k=>{done[k]=1;const o=dayOrn(k);if(o&&!orns.some(x=>x.d===k))orns.push({t:o,d:k});});saveMe({done,orns}).then(ok=>{if(ok){closeModal();toast('🧑‍💻 개발자 특권 발동! 미션 '+ks.length+'개 클리어');rerender();}});},text:'🧑‍💻 지난 미션 클리어 (우체국 빼고)'}),
     window.__pvLogout?h('button',{class:'btn-c',style:{width:'100%',marginTop:'10px',height:'40px'},onclick:()=>window.__pvLogout(),text:'🔑 로그아웃 (다른 이름으로 들어가기)'}):null]);}
@@ -2068,6 +2071,29 @@ function mgCue(){const C=['💡 조명1','💡 조명2','🎵 음악 인','🔇 
   box.append(h('p',{class:'mg-q',text:'📋 큐시트 (잘 외워!)'}),h('div',{class:'mg-cues'},seq.map((c,i)=>h('div',{text:(i+1)+'. '+c}))));
   setTimeout(()=>{if(!document.body.contains(box))return;box.replaceChildren();let i=0;const prog=h('div',{class:'mg-prog',text:'큐 1 / '+n});box.append(h('p',{class:'mg-q',text:'🎙️ 감독: "큐 들어갑니다!"'}),prog,h('div',{class:'mg-grid2'},C.map(c=>h('button',{class:'mg-num',onclick:()=>{if(c===seq[i]){i++;sfx('pop');prog.textContent=i>=n?'🎉':'큐 '+(i+1)+' / '+n;if(i>=n)done(true,'감독: "오케이 컷! 완벽해!"');}else done(false,'방송 사고!! 🚨 ('+(i+1)+'번 큐는 '+seq[i]+')');},text:c}))));mgTimer(box,n*2.2+3,()=>done(false,'감독: "큐! 큐 어디 갔어!!"'));},1800+n*700);}});}
 const MINI={forge:mgForge,books:mgBooks,lost:mgLost,post:mgPost,dance:mgDance,rx:mgRx,ticket:mgTicket,montage:mgMontage,seat:mgSeat,cue:mgCue};
+// ===== 별장(셰어하우스) 미리보기 =====
+const VILLA_DEMO={owner:'수딘',mates:[['수딘','flower','carpet'],['여딘','purple','wood'],['현디','xstripe','xparquet']]};
+function enterVilla(sub){sub=sub||'living';stopLoop();clearPeers();S.scene='villa';S.arg=sub;const V=VILLA_DEMO;const wh=ROOM.wallH;
+  const fp=(world,k,x,y,sc)=>{const f=FURN[k];if(!f)return;const wall=f[5]==='wall';const w=f[3]*(sc||1);world.appendChild(h('img',{class:'spr',src:IMG('f_'+k),alt:f[0],style:{left:x+'px',top:(wall?y+w*f[4]*.5:y)+'px',width:w+'px',zIndex:String(wall?3:(f[5]==='flat'?4:Math.round(y)))}}));};
+  let R,doors=[],title,subt;
+  if(sub==='living'){R=tileRoom({cols:12,rows:6,wallH:wh,floor:'xparquet',wall:'xstripe',floorTile:96,wallTile:90,items:[]});const {world,W}=R;
+    const dx=[W*.2,W*.5,W*.8];
+    V.mates.forEach((m,i)=>{world.appendChild(h('img',{class:'spr',src:IMG('f_wreathdoor'),alt:m[0]+' 방 문',style:{left:dx[i]+'px',top:(wh+2)+'px',width:'66px',zIndex:'3'}}));
+      world.appendChild(h('div',{class:'villa-plate',style:{left:dx[i]+'px',top:(wh-100)+'px'},text:m[0]+' 방'}));
+      doors.push({x:dx[i],y:wh+34,r:40,label:'🚪 '+m[0]+' 방 들어가기',act:()=>enterVilla('r'+i)});});
+    fp(world,'window',W*.35,62);fp(world,'window',W*.65,62);
+    fp(world,'x_rug',W*.5,wh+215);fp(world,'coffeetable',W*.5,wh+200);fp(world,'sofa',W*.5,wh+268);fp(world,'tv',W*.34,wh+62);fp(world,'fireplace',W*.66,wh+40);
+    fp(world,'plant',50,wh+80);fp(world,'lamp',W-50,wh+90);fp(world,'x_tree',W-70,wh+270);fp(world,'kotatsu',110,wh+262);
+    world.appendChild(h('div',{class:'sign pill open',style:{left:(W/2)+'px',top:'22px',zIndex:'5'},text:'🏠 '+V.mates.map(m=>INIT6[m[0]]).join('·')+' 셰어하우스'}));
+    title=V.owner+'네 별장';subt='공용 거실 · 다 같이 꾸미는 곳';}
+  else{const i=+sub.slice(1);const m=V.mates[i];R=tileRoom({cols:9,rows:5,wallH:wh,floor:m[2],wall:m[1],floorTile:96,wallTile:90,items:[]});const {world,W}=R;
+    fp(world,'window',W*.5,62);fp(world,'bed',90,wh+130);fp(world,'desk',W-90,wh+80);fp(world,'lamp',W-40,wh+150);fp(world,'rug',W*.5,wh+170);fp(world,['bear','piano','aquarium'][i],W*.5,wh+100);
+    world.appendChild(h('div',{class:'sign pill open',style:{left:(W/2)+'px',top:'22px',zIndex:'5'},text:'🔑 '+m[0]+' 방 · 꾸미기는 '+m[0]+'만'}));
+    title=V.owner+'네 별장';subt=m[0]+' 방';}
+  const {stage,world}=R;P.x=R.exit.x;P.y=R.exit.y-20;P.path=null;P.el=makeAva(S.me,true,74);world.appendChild(P.el);
+  const out=sub==='living'?()=>enterVillage({x:560,y:2060}):()=>enterVilla('living');doors.push({x:R.exit.x,y:R.exit.y,r:40,label:sub==='living'?'밖으로 나가기':'거실로 나가기',act:out});
+  SC={kind:'villa',stage,world,w:R.W,h:R.H,zoom:1.25,cell:10,speed:120,charH:74,camLift:20,padTop:70,padBottom:110,walkable:R.walk,doors,hitTest:()=>null};
+  hud(out,title,subt);tray();bindInput(stage);promptKey='';startLoop();}
 function cardsOpen(){const d=todayKey();if(d>'1219')return true;if(d<'1219')return false;if(isTest())return true;return new Date(Date.now()+9*3600e3).getUTCHours()>=17;}
 
 // ================= 11/28 · 12/3 · 12/14 MANITTO (anonymous) =================
@@ -3353,12 +3379,12 @@ async function boot(){app.innerHTML='';app.appendChild(h('div',{style:{position:
     room.on('act',m=>{if(m.isMe&&m.sameTab)return;const d=m.data||{};if(!d||d.scene!==sceneId())return;
       if(d.k==='drink')drinkAnim(m.peer,d.d);else if(d.k==='eat'&&ANJU[d.d])eatAnim(m.peer,d.d);else if(d.k==='pour'&&d.d&&d.d.seat)pourAnim2(m.peer,d.d.seat,d.d.d==='soju'?'soju':'beer');else if(ACT_FX[d.k])ACT_FX[d.k](m.peer,d.d);},()=>{});
     room.on('bell',m=>{if(m.isMe&&m.sameTab)return;bellBanner(m.data&&m.data.name);},()=>{});}}
-if(location.protocol==='file:'||location.hostname==='localhost')window.__pv={openStand:()=>openStand(),visitHeart:(o)=>visitHeart(o),paperInputs:(k)=>paperInputs(k),openPocket:()=>openPocket(),openOi:(t)=>openOi(t),oiSettle:()=>{S._oiSet=0;return oiSettle();},enterRoom:(o)=>enterRoom(o),missionEvent:(e)=>missionEvent(e),jobForce:(t)=>{JOB_MAP[todayKey()]=t;},enterPub:()=>enterPub(),enterWriters:()=>enterWriters(),findPath:(a,b,c,d)=>findPath(a,b,c,d),jobVis:()=>jobVis(),S,P,openPaper,openStand,openTip,openTipBox,publishPaper,tramHit,startJob,jobTick,openJob,checkAttendance,blockRects,openSay,updateOnline:()=>updateOnline(),adminMenu,setMode,bqEl,manittoOf:(u)=>manittoOf(u),saveMe:(x)=>saveMe(x),sendThing:(a,b,c)=>sendThing(a,b,c),mailCount:()=>mailCount(),myId:()=>myId(),pocketDetail,photoPick,openPocket2:()=>openPocket(),buildSnowman,openSay,syncPeers,peersInScene,sceneId,eveWait,letterFlow,wallPut,placeAtDoor,maniPost,viewThing,thSit,thSeats,thCamStart,thStageUp,thPerform,openPocket,bouquetFlow,certFlow,invAdd,enterRoom:(u)=>enterRoom(u),wTake,sitDown,lightCheer,toss,enterPub:()=>enterPub(),enterWriters:()=>enterWriters(),goTo:(x,y)=>goTo(x,y),enterGallery,enterPolice,enterStudio,rankFlow,caseFlow,runwayFlow,partyFlow,enterFlower,enterPost,enterGift,enterBooks,enterClinic,enterTownhall,openMailbox,quizWrite,quizShelf,giftFlow,clinicFlow,callTram,rideTram,treeLighting,enterTheater,enterCarousel,enterCafe,enterDiner,openBoardUI,openVote,enterVillage,openCafeMenu,openDinerMenu,cardFlow,isDone,openGacha,openFx,MINI,jobForce2:(t)=>{JOB_MAP[todayKey()]=t;},buyDrink,orderFood,crackCookie,showOpening,showInvite,showCreate,showTicket,showGuide,playCut,arrive,get SC(){return SC},sitDown,leaveSeat,wTake,startHang,hangTap,completeDay};
+if(location.protocol==='file:'||location.hostname==='localhost')window.__pv={openStand:()=>openStand(),visitHeart:(o)=>visitHeart(o),paperInputs:(k)=>paperInputs(k),openPocket:()=>openPocket(),openOi:(t)=>openOi(t),oiSettle:()=>{S._oiSet=0;return oiSettle();},enterRoom:(o)=>enterRoom(o),missionEvent:(e)=>missionEvent(e),jobForce:(t)=>{JOB_MAP[todayKey()]=t;},enterPub:()=>enterPub(),enterWriters:()=>enterWriters(),findPath:(a,b,c,d)=>findPath(a,b,c,d),jobVis:()=>jobVis(),S,P,openPaper,openStand,openTip,openTipBox,publishPaper,tramHit,startJob,jobTick,openJob,checkAttendance,blockRects,openSay,updateOnline:()=>updateOnline(),adminMenu,setMode,bqEl,manittoOf:(u)=>manittoOf(u),saveMe:(x)=>saveMe(x),sendThing:(a,b,c)=>sendThing(a,b,c),mailCount:()=>mailCount(),myId:()=>myId(),pocketDetail,photoPick,openPocket2:()=>openPocket(),buildSnowman,openSay,syncPeers,peersInScene,sceneId,eveWait,letterFlow,wallPut,placeAtDoor,maniPost,viewThing,thSit,thSeats,thCamStart,thStageUp,thPerform,openPocket,bouquetFlow,certFlow,invAdd,enterRoom:(u)=>enterRoom(u),wTake,sitDown,lightCheer,toss,enterPub:()=>enterPub(),enterWriters:()=>enterWriters(),goTo:(x,y)=>goTo(x,y),enterGallery,enterPolice,enterStudio,rankFlow,caseFlow,runwayFlow,partyFlow,enterFlower,enterPost,enterGift,enterBooks,enterClinic,enterTownhall,openMailbox,quizWrite,quizShelf,giftFlow,clinicFlow,callTram,rideTram,treeLighting,enterTheater,enterCarousel,enterCafe,enterDiner,openBoardUI,openVote,enterVillage,openCafeMenu,openDinerMenu,cardFlow,isDone,openGacha,openFx,enterVilla,MINI,jobForce2:(t)=>{JOB_MAP[todayKey()]=t;},buyDrink,orderFood,crackCookie,showOpening,showInvite,showCreate,showTicket,showGuide,playCut,arrive,get SC(){return SC},sitDown,leaveSeat,wTake,startHang,hangTap,completeDay};
 boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796662615';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1796714286';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
