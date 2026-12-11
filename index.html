@@ -1601,7 +1601,7 @@ HOUSES.forEach(hh=>PATHS.push({x:hh.cx-24,y:hh.base-6,w:48,h:(hh.base<1880?1886:
 PATHS.push({x:410,y:476,w:150,h:64});{const pb=B.find(b=>b.id==='pub');PATHS.push({x:pb.cx-100,y:pb.base-4,w:160,h:64});}
 const TREES=[];(function(){let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;const add=(x,y)=>TREES.push({x,y,v:Math.floor(r()*6)});
   for(let y=420;y<2350;y+=150){add(30+r()*30,y+r()*40);}for(let y=420;y<1620;y+=150){add(1460-r()*30,y+r()*40);}
-  [[200,440],[1380,480],[180,1250],[470,1100],[140,1330],[600,1560],[880,1300],[1180,1320],[1460,1750],[1180,1700],[880,2050],[1170,2080],[560,2000],[620,1880],[30,1640],[1200,600],[1350,760],[1120,1280],[1300,1300],[1420,1440],[1180,1450],[520,2190],[1080,2210],[1300,2240],[1440,2190],[600,1500],[960,1820],[230,620],[1330,620]].forEach(p=>add(p[0],p[1]));})();
+  [[235,520],[1380,480],[180,1250],[470,1100],[140,1330],[600,1560],[880,1300],[1180,1320],[1460,1750],[1180,1700],[880,2050],[1170,2080],[560,2000],[620,1880],[30,1640],[1200,600],[1350,760],[1120,1280],[1300,1300],[1420,1440],[1180,1450],[520,2190],[1080,2210],[1300,2240],[1440,2190],[600,1500],[960,1820],[230,620],[1330,620]].forEach(p=>add(p[0],p[1]));})();
 function clearOf(x,y,pad){for(const b of B){const hh=b.w*b.ar;if(Math.abs(x-b.cx)<b.w/2+pad&&y>b.base-hh-10&&y<b.base+70)return false;}for(const q of HOUSES){if(Math.abs(x-q.cx)<HOUSE_W/2+pad&&y>q.base-HOUSE_W*HOUSE_AR-10&&y<q.base+60)return false;}for(const p of PATHS){if(p.c)continue;if(x>p.x-14&&x<p.x+p.w+14&&y>p.y-4&&y<p.y+p.h+20)return false;}return Math.hypot(x-PLAZA.x,y-PLAZA.y)>PLAZA.r+30;}
 {const front=(x,y)=>B.some(b=>!b.hidden&&Math.abs(x-b.cx)<b.w/2+60&&y>=b.base&&y<b.base+210);const keep=TREES.filter(t=>clearOf(t.x,t.y,40)&&!front(t.x,t.y));TREES.length=0;keep.forEach(t=>TREES.push(t));}
 {const i=TREES.findIndex(t=>t.x===560&&t.y===2000);if(i>=0)TREES.splice(i,1);}
@@ -2141,7 +2141,7 @@ function drawVillas(world){if(!world)return;world.querySelectorAll('.villa-el').
     const nreq=v.owner===me?(v.req||[]).length:0;
     world.appendChild(h('div',{class:'villa-el sign pill'+(mine?' open':''),style:{left:vv.cx+'px',top:(vv.base+16)+'px',zIndex:String(vv.base+1)},text:v.owner?(mine?'🏠 우리 별장':'🏠 '+villaWho(i)):'🏠 '+vv.nm+' · 분양 중'}));
     if(nreq)world.appendChild(h('div',{class:'villa-el mb-flag',style:{left:(vv.cx+46)+'px',top:(vv.base-150)+'px',zIndex:String(vv.base+3)},text:'🙋 '+nreq}));});}
-function villaDoors(){if(!villaOpen())return [];return VILLAS.map((vv,i)=>({x:vv.cx,y:vv.base+14,r:44,label:()=>{const v=villaD(i);const me=myId();if(!v.owner)return '🏠 '+vv.nm+' 매물 보기 (❄'+VILLA_PRICE+')';if(villaMember(i,me))return '🏠 우리 별장'+(v.owner===me&&(v.req||[]).length?' · 🙋 동거 신청 '+v.req.length:'');return '🏠 '+pname(v.owner)+'네 별장';},act:()=>openVilla(i)}));}
+function villaDoors(){if(!villaOpen())return [];return VILLAS.map((vv,i)=>({x:vv.cx,y:vv.base+30,r:64,label:()=>{const v=villaD(i);const me=myId();if(!v.owner)return '🏠 '+vv.nm+' 매물 보기 (❄'+VILLA_PRICE+')';if(villaMember(i,me))return '🏠 우리 별장'+(v.owner===me&&(v.req||[]).length?' · 🙋 동거 신청 '+v.req.length:'');return '🏠 '+pname(v.owner)+'네 별장';},act:()=>openVilla(i)}));}
 async function openVilla(i){await villaLoad();const vv=VILLAS[i],v=villaD(i),me=myId(),my=villaOf(me);
   const B=(t,fn,cls,dis)=>h('button',{class:cls||'btn-g',disabled:!!dis,style:{width:'100%',height:'46px',marginTop:'8px',fontSize:'15px'},onclick:async ev=>{ev.currentTarget.disabled=true;await fn();},text:t});
   const head=h('div',{class:'villa-hd'},h('img',{src:IMG(vv.spr),alt:'',style:{filter:vv.fl}}),h('div',null,h('b',{text:vv.nm}),h('p',{class:'small',text:'방 1개 · 가구 60개 · 동거인 1명까지'})));
@@ -3483,7 +3483,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1796976979';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1797004179';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
