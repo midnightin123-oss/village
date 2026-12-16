@@ -1044,6 +1044,12 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 @keyframes bdPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .bd-list{display:flex;gap:8px;margin-top:10px}.bd-list>div{flex:1;background:#FFF6DA;border:2px solid #E5CFA0;border-radius:12px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .bd-list .nametag{position:relative;left:auto;bottom:auto;transform:none}.bd-list b{font-size:20px}.bd-list small{font-size:11px;color:#8B6A4A}
+.fv-note{text-align:center;font-size:12px;line-height:1.6;margin:0 0 8px;color:#5A4632;white-space:pre-line}
+.fv-tag{display:inline-block;margin-left:6px;font-size:10.5px;color:#2E7D4F;font-weight:700}.fv-tag.new{color:#C0392B}
+.fv-lock .vt-op{opacity:.75}.vt-op:disabled{cursor:default}
+.fv-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:5px}
+.bd-fv{display:block;width:calc(100% - 24px);margin:0 12px 8px;height:44px;border:0;border-radius:12px;background:#C0392B;color:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 0 #7A1E16;animation:bdfvP 1.6s ease-in-out infinite}
+@keyframes bdfvP{50%{transform:scale(1.02)}}
 </style>
 </head>
 <body>
@@ -1720,7 +1726,7 @@ function openBoardUI(){const old=app.querySelector('.bdv');if(old)old.remove();
     area.style.height=Math.max(420,Math.ceil(ps.length/3)*104+70)+'px';}
   const close=()=>{v.remove();S._boardRender=null;};
   v.appendChild(h('div',{class:'bd-head'},h('button',{class:'pill bd-back',onclick:close,text:'← 닫기'}),h('div',{class:'bd-title'},h('small',{text:'PROJECT VILLAGE'}),h('b',{text:'📌 빌리지 게시판'})),h('div',{style:{width:'64px'}})));
-  v.appendChild(h('div',{class:'bd-frame'},area));
+  if(todayKey()>='1216')v.appendChild(h('button',{class:'bd-fv',onclick:()=>{openFinalVote();},text:fvOpen()?'🗳️ 12.19 파티 최종 투표 · 12.18 자정 마감':'🗳️ 12.19 파티 최종 결과 보기'}));v.appendChild(h('div',{class:'bd-frame'},area));
   v.appendChild(todayKey()<'1119'?h('button',{class:'btn-c bd-add',disabled:true,text:'🔒 11.19 미션 시작부터 메모를 붙일 수 있어'}):h('button',{class:'btn-g bd-add',onclick:()=>writeNote(render),text:'✏️ 메모 붙이기'}));
   app.appendChild(v);render();S._boardRender=render;}
 function writeNote(after){if(todayKey()<'1119'){toast('🔒 게시판은 11.19부터 쓸 수 있어');return;}let c='y';const day=todayKey();const tag=day==='1119'?'🎉 입소 자축':'';
@@ -1797,7 +1803,7 @@ function bdayGift(){const b=bdayDue();if(!b||document.querySelector('.veil'))ret
     h('div',{class:'bd-list'},h('div',null,h('span',{class:'nametag pill fx-'+b.fx,text:FX[b.fx][0]}),h('small',{text:'끝내 안 나오던 그 이펙트'})),h('div',null,h('b',{text:'❄ '+b.coins}),h('small',{text:'생일 축하금'}))),
     h('button',{class:'btn-g',style:{width:'100%',height:'48px',marginTop:'12px'},text:'🎂 선물 받기',onclick:async ev=>{ev.currentTarget.disabled=true;const fxs=(S.me.fxs||[]).slice();if(!fxs.includes(b.fx))fxs.push(b.fx);const p={coins:(S.me.coins||0)+b.coins,fxs,fx:b.fx};p['bday'+b.d]=1;await saveMe(p);refreshCoins();closeModal();sfx('ding');toast('🌈 이름표에 무지개 장착 완료!');broadcast('🎂 오늘은 '+b.name+' 생일! 다들 축하해줘 🎉','o_star');if(S.scene==='village')rerender&&rerender();}})]);};
   modal([h('h2',{style:{textAlign:'center'},text:'📦 '+b.name+' 앞으로 택배 왔어요'}),h('p',{class:'small',style:{textAlign:'center'},text:'상자를 톡 눌러서 열어봐'}),h('div',{style:{display:'flex',justifyContent:'center',padding:'10px 0'}},box)]);}
-function villageExtras(){setTimeout(preNotice,1200);setTimeout(bdayGift,1500);if(placeOpenDay('office')&&!(S.me&&S.me.carouselSeen))setTimeout(carouselReveal,700);wishCards();}
+function villageExtras(){setTimeout(preNotice,1200);setTimeout(bdayGift,1500);setTimeout(fvNotice,2200);if(placeOpenDay('office')&&!(S.me&&S.me.carouselSeen))setTimeout(carouselReveal,700);wishCards();}
 function wishCards(){if(!SC||SC.kind!=='village'||!placeOpenDay('office'))return;const b=B.find(x=>x.id==='office');const ws=residents().map(([u,p])=>[u,u===myId()?S.me:p]).filter(([u,p])=>p&&p.wish);
   ws.forEach(([u,p],k)=>{const a=(k/Math.max(1,ws.length))*Math.PI-Math.PI;const x=b.cx+Math.cos(a)*70,y=b.base-40+Math.sin(a)*24;const c=h('img',{class:'spr wishcard',src:IMG('bq_card'),alt:'소원 카드',style:{left:x+'px',top:y+'px',width:'16px',zIndex:String(b.base+5),pointerEvents:'auto',cursor:'pointer',animationDelay:(k*.3)+'s'}});c.addEventListener('pointerdown',e=>{e.stopPropagation();modal([h('div',{class:'sticky-view'},h('small',{text:'🎠 '+(p.name||'소녀')+'의 소원 카드'}),h('p',{text:p.wish}))]);});SC.world.appendChild(c);});}
 function carouselReveal(){if(!SC||SC.kind!=='village')return;const b=B.find(x=>x.id==='office');const img=[...SC.world.querySelectorAll('img.spr')].find(e=>e.alt===b.name);P.path=null;P.lock=true;SC.camFocus={x:b.cx,y:b.base-120};
@@ -2414,6 +2420,33 @@ async function openVote(){if(todayKey()<'1125'){toast('🔒 화이트보드가 �
       h('span',{text:o}),h('i',{class:'vt-bar',style:{width:(n*100/Math.max(1,residents().length))+'%'}}),h('em',{text:n?String(n):''}),h('u',{class:'vt-ed',onclick:e=>{e.stopPropagation();editOpt(k,ops,i);},text:'✏️'}));}).concat([h('button',{class:'vt-op add',onclick:()=>addOpt(k,ops)},h('span',{text:'➕ 선택지 추가'}))]))));}
   const wrap=h('div',{class:'vt-wrap'},body());
   modal([h('div',{class:'wb-head'},h('small',{text:'12.19 파티 구성안 · 회의 중'}),h('h2',{text:'🗳️ 다 같이 정하자!'})),wrap,h('button',{class:'btn-c',style:{width:'100%',marginTop:'8px',padding:'9px',fontSize:'13px'},onclick:addItem,text:'📝 새 안건 만들기'}),h('div',{class:'small',style:{textAlign:'center',marginTop:'8px'},text:'누구나 안건·선택지를 만들고 고칠 수 있어 · ✏️ 눌러서 수정'})]);}
+
+// ================= FINAL VOTE (게시판) =================
+const FV_CLOSE='1218',FV_LOCK={dress:'런웨이 리허설로 확정 ✅'};
+const MENU_OPS=['🍗 치킨','🍕 피자','🌶 떡볶이','🐷 족발·보쌈','🍲 마라탕','🍣 초밥·회','🍔 햄버거','🔥 곱창·막창'];
+function fvOpen(){return todayKey()<=FV_CLOSE;}
+function menuOps(){return (BOARD.ops&&BOARD.ops.menu)||MENU_OPS;}
+function menuTally(){const ops=menuOps();const t=ops.map(()=>0);for(const [u,p] of residents()){const v=((u===(S.uid||'local')?S.me.votes:p.votes)||{}).menu;if(Array.isArray(v))v.forEach(i=>{if(i>=0&&i<t.length)t[i]++;});}return t;}
+async function openFinalVote(){await loadBoard();const my=Object.assign({},(S.me&&S.me.votes)||{});const open=fvOpen();const N=Math.max(1,residents().length);
+  if(!S.me.fvSeen)saveMe({fvSeen:1});
+  const save=async()=>{sfx('pop');await saveMe({votes:Object.assign({},my)});wrap.replaceChildren(...body());drawBoards();};
+  const addMenu=()=>composeText('➕ 메뉴 추가','먹고 싶은 메뉴',16,async t=>{t=t.trim();if(!t)return;await loadBoard();if(!BOARD.ops)BOARD.ops={};BOARD.ops.menu=menuOps().concat([t]);await saveBoard();openFinalVote();});
+  function item(k,lab,ops){const t=voteTally()[k]||[];const lock=FV_LOCK[k];const mine=my[k];
+    return h('div',{class:'vt'+(lock?' fv-lock':'')},h('b',{text:lab}),lock?h('small',{class:'fv-tag',text:lock}):(mine==null?h('small',{class:'fv-tag new',text:'아직 투표 안 했어!'}):null),
+      h('div',{class:'vt-ops'},ops.map((o,i)=>{const n=(t[i]||[]).length;const on=mine===i;
+        return h('button',{class:'vt-op'+(on?' on':''),disabled:!open||!!lock,'aria-pressed':on?'true':'false',onclick:async()=>{if(my[k]===i)return;my[k]=i;await save();toast(mine==null?'🗳️ 투표 완료!':'🔁 표를 바꿨어!');}},
+          h('span',{text:o}),h('i',{class:'vt-bar',style:{width:(n*100/N)+'%'}}),h('em',{text:(on?'내 표 · ':'')+(n?n+'표':'')}));})));}
+  function menuItem(){const ops=menuOps();const t=menuTally();const sel=Array.isArray(my.menu)?my.menu.slice():[];
+    return h('div',{class:'vt fv-menu'},h('b',{text:'🍽 배달 파티 메뉴 (최대 3개)'}),h('small',{class:'fv-tag'+(sel.length?'':' new'),text:sel.length?sel.length+'개 골랐어 · 다시 누르면 취소':'새 안건! 먹고 싶은 거 골라줘'}),
+      h('div',{class:'vt-ops fv-grid'},ops.map((o,i)=>{const on=sel.includes(i);return h('button',{class:'vt-op'+(on?' on':''),disabled:!open,'aria-pressed':on?'true':'false',onclick:async()=>{const s2=sel.slice();const j=s2.indexOf(i);if(j>=0)s2.splice(j,1);else{if(s2.length>=3){toast('메뉴는 3개까지! 하나 빼고 골라줘');return;}s2.push(i);}my.menu=s2;await save();}},
+        h('span',{text:o}),h('i',{class:'vt-bar',style:{width:(t[i]*100/N)+'%'}}),h('em',{text:t[i]?t[i]+'표':''}));}).concat(open?[h('button',{class:'vt-op add',onclick:addMenu},h('span',{text:'➕ 메뉴 추가'}))]:[])));}
+  function body(){const its=voteItems();const out=[];its.forEach(([k,l,ops])=>{out.push(item(k,l,ops));if(k==='food')out.push(menuItem());});return out;}
+  const wrap=h('div',{class:'vt-wrap'},body());
+  modal([h('div',{class:'wb-head'},h('small',{text:open?'12.18 자정 마감 · 마음 바뀌었으면 지금!':'투표 마감 · 최종 결과'}),h('h2',{text:'🗳️ 12.19 파티 최종 투표'})),
+    open?h('p',{class:'fv-note',text:'회의 때 찍은 표가 그대로 들어가 있어 ✔\n바꾸고 싶으면 다른 선택지를 누르면 끝!'}):null,wrap]);}
+function fvNotice(){if(!S.me||isTest()||S.me.fvSeen||!fvOpen()||todayKey()<'1216'||document.querySelector('.veil'))return;
+  modal([h('div',{style:{textAlign:'center',fontSize:'40px'},text:'🗳️'}),h('h2',{style:{textAlign:'center'},text:'파티 최종 투표 오픈!'}),h('p',{class:'small',style:{textAlign:'center',lineHeight:'1.7'},text:'회의 때 찍은 표, 바꿀 마지막 기회야.\n배달 메뉴 투표도 새로 생겼어 🍗🍕\n📌 게시판에서 12.18 자정까지!'}),
+    h('button',{class:'btn-g',style:{width:'100%',height:'48px',marginTop:'10px'},onclick:()=>{closeModal();openFinalVote();},text:'🗳️ 지금 투표하러 가기'}),h('button',{class:'btn-c',style:{width:'100%',height:'40px',marginTop:'6px'},onclick:()=>{closeModal();saveMe({fvSeen:1});},text:'나중에'})]);}
 
 // ================= MY ROOM =================
 const ROOM={cols:10,rows:6,wallH:140};const ROOM_BIG={cols:14,rows:8};const EXPAND_PRICE=30,EXPAND_FROM='1123';
