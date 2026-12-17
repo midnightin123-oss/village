@@ -2422,7 +2422,7 @@ async function openVote(){if(todayKey()<'1125'){toast('🔒 화이트보드가 �
   modal([h('div',{class:'wb-head'},h('small',{text:'12.19 파티 구성안 · 회의 중'}),h('h2',{text:'🗳️ 다 같이 정하자!'})),wrap,h('button',{class:'btn-c',style:{width:'100%',marginTop:'8px',padding:'9px',fontSize:'13px'},onclick:addItem,text:'📝 새 안건 만들기'}),h('div',{class:'small',style:{textAlign:'center',marginTop:'8px'},text:'누구나 안건·선택지를 만들고 고칠 수 있어 · ✏️ 눌러서 수정'})]);}
 
 // ================= FINAL VOTE (게시판) =================
-const FV_START='1217',FV_CLOSE='1218',FV_LOCK={dress:'런웨이 리허설로 확정 ✅'};
+const FV_START='1217',FV_CLOSE='1218',FV_LOCK={};
 const MENU_OPS=['🍗 치킨','🍕 피자','🌶 떡볶이','🐷 족발·보쌈','🍲 마라탕','🍣 초밥·회','🍔 햄버거','🔥 곱창·막창'];
 function fvOpen(){return (isAdmin()||todayKey()>=FV_START)&&todayKey()<=FV_CLOSE;}
 function menuOps(){return (BOARD.ops&&BOARD.ops.menu)||MENU_OPS;}
