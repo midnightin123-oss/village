@@ -126,7 +126,7 @@ Store.onState=f=>{Store._ss.push(f);f(Store.state);};
 Store.onPlayers=f=>{Store._ps.push(f);f(Store.players);};
 function emitS(){Store._ss.forEach(f=>f(Store.state));}
 function emitP(){Store._ps.forEach(f=>f(Store.players));}
-async function initLocal(){const nm=Q.get('p')||(HOST?'현디':'수딘');Store.me={uid:'u_'+nm,name:nm};Store.roster=NAMES.map(n=>({uid:'u_'+n,name:n}));
+async function initLocal(){const nm=Q.get('p')||(HOST?'현디':'수딘');Store.me={uid:'u_'+nm,name:nm};Store.roster=NAMES.map(n=>({uid:'u_'+n,name:n}));Store.mani={};const cyc=['수딘','채채','밍디','현디','응비','여딘'];cyc.forEach((n,i)=>{Store.mani['u_'+n]='u_'+cyc[(i+1)%6];});
   const bc=new BroadcastChannel('pv_party');const read=()=>{Store.state=lsG('pp_state',{ph:'lobby',scores:{},t:0});const ps={};Store.roster.forEach(r=>{const d=lsG('pp_p_'+r.uid,null);if(d)ps[r.uid]=d;});
     // demo bots: everyone online
     if(DEMO&&Q.has('bots'))Store.roster.forEach(r=>{if(!ps[r.uid])ps[r.uid]={n:r.name,on:Date.now()};});Store.players=ps;};
@@ -141,6 +141,8 @@ async function initFB(){firebase.initializeApp(CFG);const db=firebase.firestore(
   if(!u||u.isAnonymous){return false;}
   const ps=await db.collection('v6_profiles').get();ps.forEach(d=>{try{const o=JSON.parse(d.data().j);if(o&&o.name&&NAMES.includes(o.name))Store.roster.push({uid:d.id,name:o.name});}catch(e){}});
   Store.roster.sort((a,b)=>NAMES.indexOf(a.name)-NAMES.indexOf(b.name));
+  if(HOST){Store.mani={};try{const m=await db.doc('v6_meta/manitto').get();if(m.exists){const d=m.data();const o=d.j?JSON.parse(d.j):d;Object.assign(Store.mani,o.pairs||{});}}catch(e){}
+    if(!Object.keys(Store.mani).length)ps.forEach(d=>{try{const o=JSON.parse(d.data().j);if(o.mani)Store.mani[d.id]=o.mani;}catch(e){}});}
   const mine=Store.roster.find(r=>r.uid===u.uid);Store.me={uid:u.uid,name:mine?mine.name:'주민'};
   const sref=db.doc('v6_meta/party');
   sref.onSnapshot(s=>{if(s.exists){try{Store.state=JSON.parse(s.data().j);}catch(e){}}emitS();});
@@ -164,7 +166,7 @@ function nameTag(uid,extra){const n=nameOf(uid);return h('span',{class:'chip',st
 const CHOSUNG=[['칫솔','ㅊㅅ'],['양말','ㅇㅁ'],['리모컨','ㄹㅁㅋ'],['숟가락','ㅅㄱㄹ'],['휴지','ㅎㅈ'],['립밤','ㄹㅂ'],['머리끈','ㅁㄹㄲ'],['충전기','ㅊㅈㄱ'],['이어폰','ㅇㅇㅍ'],['거울','ㄱㅇ'],['쿠션','ㅋㅅ'],['수건','ㅅㄱ'],['볼펜','ㅂㅍ'],['영수증','ㅇㅅㅈ'],['젓가락','ㅈㄱㄹ'],['지갑','ㅈㄱ'],['안경','ㅇㄱ'],['머리핀','ㅁㄹㅍ'],['핸드크림','ㅎㄷㅋㄹ'],['담요','ㄷㅇ'],['종이컵','ㅈㅇㅋ'],['물티슈','ㅁㅌㅅ'],['카드','ㅋㄷ'],['열쇠','ㅇㅅ'],['빗','ㅂ'],['컵','ㅋ'],['책','ㅊ'],['슬리퍼','ㅅㄹㅍ'],['향수','ㅎㅅ'],['마스크','ㅁㅅㅋ']];
 const CS_NAME={'ㄱ':'기역','ㄲ':'쌍기역','ㄴ':'니은','ㄷ':'디귿','ㄹ':'리을','ㅁ':'미음','ㅂ':'비읍','ㅅ':'시옷','ㅇ':'이응','ㅈ':'지읒','ㅊ':'치읓','ㅋ':'키읔','ㅌ':'티읕','ㅍ':'피읖','ㅎ':'히읗'};
 const WHEEL_DEF=['🎬 2차 영화 선택권','💸 엔빵에서 1만원 빼주기','😈 벌칙자 + 벌칙 고르기','🧽 뒷정리·설거지 면제','🍰 케이크 제일 큰 조각','📍 다음 모임 메뉴·장소 결정권','🔄 한 번 더!'];
-const GAMES=[['song','🎤','노래 맞히기','로봇이 읽는 가사 듣고 버저'],['chosung','🔤','초성 물건 찾기','30초 안에 가져와!'],['bingo','🔢','5×5 주제 빙고','폰에 빙고판'],['rank','📊','랭킹 게임','다수결 순위 맞히기'],['final','🏆','최종 순위 발표','두구두구'],['wheel','🎡','우승 보상 돌림판','우승자가 돌리기'],['ladder','🪜','선물 사다리','누가 몇 번 선물?']];
+const GAMES=[['song','🎤','노래 맞히기','로봇이 읽는 가사 듣고 버저'],['chosung','🔤','초성 물건 찾기','30초 안에 가져와!'],['bingo','🔢','5×5 주제 빙고','폰에 빙고판'],['rank','📊','랭킹 게임','다수결 순위 맞히기'],['final','🏆','최종 순위 발표','두구두구'],['wheel','🎡','우승 보상 돌림판','우승자가 돌리기'],['mani','🎁','마니또 공개','두근두근 정체 공개']];
 let H_local={tick:null};
 function hostRender(){const s=S();app.innerHTML='';
   const top=h('div',{class:'H-top'},h('h1',{class:'title',text:'🎄 5시의 소녀들 파티 게임'}),h('span',{class:'sp'}),
@@ -183,8 +185,8 @@ function hostRender(){const s=S();app.innerHTML='';
 const HG={
  lobby(st,ct){st.appendChild(h('h2',{class:'stage-h',text:'📱 각자 폰으로 접속해줘!'}));
    st.appendChild(h('p',{style:{textAlign:'center',fontSize:'18px'}},'빌리지에 로그인한 폰에서 ',h('b',{text:location.origin+location.pathname.replace(/[^/]*$/,'')+'party.html'}),' 열기'));
-   const g=h('div',{class:'bgrid'});Store.roster.forEach((r,i)=>g.appendChild(h('div',{class:'bpl',style:{textAlign:'center',fontSize:'20px',opacity:online(r.uid)?1:.35}},h('div',{style:{fontSize:'34px'},text:online(r.uid)?'🙋':'💤'}),r.name,h('div',{class:'muted',style:{fontSize:'12px'},text:'선물 번호 '+(i+1)+'번'}))));st.appendChild(g);
-   st.appendChild(h('div',{class:'hint',text:'선물 번호는 사다리 탈 때 써. 선물에 자기 번호를 붙여줘!'}));
+   const g=h('div',{class:'bgrid'});Store.roster.forEach((r,i)=>g.appendChild(h('div',{class:'bpl',style:{textAlign:'center',fontSize:'20px',opacity:online(r.uid)?1:.35}},h('div',{style:{fontSize:'34px'},text:online(r.uid)?'🙋':'💤'}),r.name,h('div',{class:'muted',style:{fontSize:'12px'},text:online(r.uid)?'접속 완료':'접속 대기'}))));st.appendChild(g);
+   
    ct.appendChild(h('span',{class:'sp'}));ct.appendChild(h('button',{class:'btn',onclick:async()=>{if(!confirm('점수랑 모든 기록을 0으로 돌릴까?'))return;await Store.resetAll();await Store.setState({ph:'lobby',scores:{}});},text:'🧹 초기화'}));ct.appendChild(h('button',{class:'btn g',onclick:()=>upd({ph:'menu'}),text:'게임 메뉴로 →'}));},
  menu(st){st.appendChild(h('h2',{class:'stage-h',text:'🎮 오늘의 게임'}));const m=h('div',{class:'menu'});
    GAMES.forEach(([k,ic,nm,ds])=>m.appendChild(h('button',{class:'mc',onclick:()=>startGame(k)},h('b',{text:ic}),h('span',{text:nm}),h('small',{text:ds}))));st.appendChild(m);},
@@ -261,6 +263,18 @@ const HG={
    requestAnimationFrame(()=>drawWheel(cv,items,g));
    ct.appendChild(h('button',{class:'btn',onclick:()=>{const t=prompt('돌림판 칸 (쉼표로 구분)',items.join(', '));if(t){const it=t.split(',').map(x=>x.trim()).filter(Boolean);if(it.length>=2)upd({wheel:{items:it}});}},text:'✏️ 칸 편집'}));
    ct.appendChild(h('span',{class:'sp'}));ct.appendChild(h('button',{class:'btn r',disabled:g.spinning,onclick:()=>{const res=Math.floor(Math.random()*items.length);const turns=5+Math.random()*2;upd({wheel:{items,res,turns,spinAt:Date.now(),spinning:true}});setTimeout(()=>{upd({wheel:{items,res,turns,spinAt:Date.now()-9e9,spinning:false}});say(items[res].replace(/^\S+\s/,''));},5200);},text:'🎡 돌려!'}));},
+ mani(st,ct,s){const g=s.mani||{done:[]};const done=g.done||[];const giverOf=rc=>Object.keys(Store.mani||{}).find(gv=>Store.mani[gv]===rc);
+   if(!g.cur){st.appendChild(h('h2',{class:'stage-h',text:'🎁 마니또 공개 · 누구 차례?'}));st.appendChild(h('div',{class:'hint',style:{fontSize:'15px',marginBottom:'6px'},text:'이름을 누르면 그 사람의 마니또를 공개해!'}));
+     const gr=h('div',{class:'bgrid'});Store.roster.forEach(r=>{const d=done.includes(r.uid);gr.appendChild(h('button',{class:'bpl',style:{fontSize:'22px',padding:'16px 8px',opacity:d?.45:1,background:d?'#eee':'#fff'},onclick:()=>upd({mani:Object.assign({},g,{cur:r.uid,rev:false})})},h('div',{style:{fontSize:'34px'},text:d?'✅':'🎁'}),r.name,d?h('div',{class:'muted',style:{fontSize:'13px'},text:'← '+nameOf(giverOf(r.uid))}):null));});st.appendChild(gr);
+     if(done.length===Store.roster.length)st.appendChild(h('div',{class:'reveal',text:'🎄 모든 마니또 공개 완료! 메리 크리스마스 🎄'}));return;}
+   const rc=g.cur;const gv=giverOf(rc);
+   st.appendChild(h('div',{style:{textAlign:'center',marginTop:'20px'}},h('div',{style:{fontSize:'26px',fontWeight:'700'},text:'🤔'}),h('div',{style:{fontSize:'44px',fontWeight:'700',margin:'8px 0'}},nameTag(rc),' 의 마니또는…')));
+   if(!g.rev){st.appendChild(h('div',{class:'big',style:{fontSize:'140px'},text:'❓'}));st.appendChild(h('div',{class:'hint',style:{fontSize:'16px'},text:'추리 타임! 다 같이 찍어보고 공개 버튼 꾹'}));}
+   else{st.appendChild(h('div',{style:{textAlign:'center',fontSize:'90px',animation:'pop .5s'},text:'🎉'}));st.appendChild(h('div',{style:{textAlign:'center',transform:'scale(2.2)',margin:'26px 0'}},gv?nameTag(gv):h('b',{text:'(정보 없음)'})));st.appendChild(h('div',{class:'reveal',text:'🎁 선물 전달!'}));}
+   if(!g.rev)ct.appendChild(h('button',{class:'btn r',style:{fontSize:'18px'},onclick:()=>{say('두구두구두구… '+nameOf(rc)+'의 마니또는, '+(gv?nameOf(gv):'')+'!');setTimeout(()=>upd({mani:Object.assign({},S().mani,{rev:true,done:done.includes(rc)?done:done.concat([rc])})}),2600);},text:'🥁 공개!'}));
+   ct.appendChild(h('span',{class:'sp'}));
+   if(g.rev&&gv&&!done.includes(gv))ct.appendChild(h('button',{class:'btn y',onclick:()=>upd({mani:Object.assign({},g,{cur:gv,rev:false})}),text:'➡️ 이어서 '+nameOf(gv)+'의 마니또는?'}));
+   ct.appendChild(h('button',{class:'btn g',onclick:()=>upd({mani:Object.assign({},g,{cur:null,rev:false})}),text:'다른 사람 고르기'}));},
  ladder(st,ct,s){const g=s.ladder||{};const rs=Store.roster;const n=rs.length;st.appendChild(h('h2',{class:'stage-h',text:'🪜 선물 사다리 · 위 이름 → 아래 선물 번호'}));
    if(!g.rungs){st.appendChild(h('div',{class:'hint',style:{fontSize:'18px'},text:'「사다리 만들기」를 누르면 시작! 자기 선물은 절대 안 걸려 🙅'}));}
    else{const btns=h('div',{class:'ladder-btns'},rs.map((r,i)=>h('button',{class:'btn',style:{background:COLORS[r.name]},onclick:()=>{const tr=(g.traced||[]);if(!tr.includes(i))upd({ladder:Object.assign({},g,{traced:tr.concat([i])})});},text:r.name})));st.appendChild(btns);
@@ -272,7 +286,7 @@ const HG={
 function startGame(k){const s=S();if(k==='song')return upd({ph:'song',song:Object.assign({rid:Date.now(),x:[],rev:false,qi:0},s.song||{},{rid:Date.now(),x:[],rev:false})});
   if(k==='chosung')return upd({ph:'chosung',cs:{used:(s.cs||{}).used||[]}});if(k==='bingo')return upd({ph:'bingo',bingo:(s.bingo&&s.bingo.rid)?s.bingo:{stage:'setup'}});
   if(k==='rank')return upd({ph:'rank',rank:{stage:'setup',topic:(s.rank||{}).topic,items:(s.rank||{}).items}});if(k==='final')return upd({ph:'final',final:{shown:0}});
-  if(k==='wheel')return upd({ph:'wheel',wheel:{items:((s.wheel||{}).items)||WHEEL_DEF}});if(k==='ladder')return upd({ph:'ladder',ladder:s.ladder&&s.ladder.rungs?s.ladder:{}});}
+  if(k==='wheel')return upd({ph:'wheel',wheel:{items:((s.wheel||{}).items)||WHEEL_DEF}});if(k==='ladder')return upd({ph:'ladder',ladder:s.ladder&&s.ladder.rungs?s.ladder:{}});if(k==='mani')return upd({ph:'mani',mani:Object.assign({done:[]},s.mani||{},{cur:null,rev:false})});}
 // wheel
 let wheelRAF=null;
 function drawWheel(cv,items,g){const dpr=devicePixelRatio||1;const W=cv.clientWidth,Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);const R=Math.min(W,Hh)/2-14,cx=W/2,cy=Hh/2;const n=items.length;const seg=Math.PI*2/n;
@@ -330,6 +344,9 @@ const PG={
    b.appendChild(h('p',{style:{margin:'0 0 8px',fontWeight:'700',color:'var(--red)',fontSize:'18px'},text:L+'줄'+(L>=g.goal?' 🎉 빙고!!':' / '+g.goal+'줄')}));
    const grid=h('div',{class:'pg'});my.cells.forEach((w,i)=>grid.appendChild(h('button',{class:on[i]?'on':'',onclick:()=>{const m=P_local.marks;const j=m.indexOf(i);if(j>=0)m.splice(j,1);else if(!called.includes(norm(w)))m.push(i);Store.setMine({bingo:Object.assign({},my,{manual:m.slice()})});},text:w})));b.appendChild(grid);
    b.appendChild(h('p',{class:'muted',style:{fontSize:'11px',marginTop:'8px'},text:'불린 단어는 자동 체크! 비슷한 말이면 직접 눌러서 체크'}));},
+ mani(b,s){const g=s.mani||{};b.appendChild(h('div',{class:'wait',text:'🎁'}));b.appendChild(h('h2',{text:'마니또 공개 중!'}));
+   if(g.cur===Store.me.uid)b.appendChild(h('p',{style:{fontSize:'18px',fontWeight:'700'},text:g.rev?'네 마니또 공개됐어! 선물 받으러 가자 🎁':'두근두근… 이번엔 네 마니또 차례야! 🫣'}));
+   else b.appendChild(h('p',{class:'muted',text:g.cur?nameOf(g.cur)+'의 마니또는 누구일까? 큰 화면 봐줘 👀':'큰 화면 봐줘 👀'}));},
  rank(b,s,me){const g=s.rank||{};if(!g.rid||g.stage==='setup'){PG.wait(b,{ph:'menu'});return;}const my=me.rank&&me.rank.rid===g.rid?me.rank:null;
    b.style.justifyContent='flex-start';b.appendChild(h('h2',{style:{fontSize:'18px'},text:'📊 '+g.topic}));
    if(g.stage==='reveal'){b.appendChild(h('div',{class:'wait',text:'🥁'}));b.appendChild(h('p',{text:'결과 공개 중! 큰 화면 봐줘'}));return;}
