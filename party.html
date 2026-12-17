@@ -166,7 +166,7 @@ function nameTag(uid,extra){const n=nameOf(uid);return h('span',{class:'chip',st
 const CHOSUNG=[['칫솔','ㅊㅅ'],['양말','ㅇㅁ'],['리모컨','ㄹㅁㅋ'],['숟가락','ㅅㄱㄹ'],['휴지','ㅎㅈ'],['립밤','ㄹㅂ'],['머리끈','ㅁㄹㄲ'],['충전기','ㅊㅈㄱ'],['이어폰','ㅇㅇㅍ'],['거울','ㄱㅇ'],['쿠션','ㅋㅅ'],['수건','ㅅㄱ'],['볼펜','ㅂㅍ'],['영수증','ㅇㅅㅈ'],['젓가락','ㅈㄱㄹ'],['지갑','ㅈㄱ'],['안경','ㅇㄱ'],['머리핀','ㅁㄹㅍ'],['핸드크림','ㅎㄷㅋㄹ'],['담요','ㄷㅇ'],['종이컵','ㅈㅇㅋ'],['물티슈','ㅁㅌㅅ'],['카드','ㅋㄷ'],['열쇠','ㅇㅅ'],['빗','ㅂ'],['컵','ㅋ'],['책','ㅊ'],['슬리퍼','ㅅㄹㅍ'],['향수','ㅎㅅ'],['마스크','ㅁㅅㅋ']];
 const CS_NAME={'ㄱ':'기역','ㄲ':'쌍기역','ㄴ':'니은','ㄷ':'디귿','ㄹ':'리을','ㅁ':'미음','ㅂ':'비읍','ㅅ':'시옷','ㅇ':'이응','ㅈ':'지읒','ㅊ':'치읓','ㅋ':'키읔','ㅌ':'티읕','ㅍ':'피읖','ㅎ':'히읗'};
 const WHEEL_DEF=['🎬 2차 영화 선택권','💸 엔빵에서 1만원 빼주기','😈 벌칙자 + 벌칙 고르기','🧽 뒷정리·설거지 면제','🍰 케이크 제일 큰 조각','📍 다음 모임 메뉴·장소 결정권','🔄 한 번 더!'];
-const GAMES=[['song','🎤','노래 맞히기','로봇이 읽는 가사 듣고 버저'],['chosung','🔤','초성 물건 찾기','30초 안에 가져와!'],['bingo','🔢','5×5 주제 빙고','폰에 빙고판'],['rank','📊','랭킹 게임','다수결 순위 맞히기'],['final','🏆','최종 순위 발표','두구두구'],['wheel','🎡','우승 보상 돌림판','우승자가 돌리기'],['mani','🎁','마니또 공개','두근두근 정체 공개']];
+const GAMES=[['bingo','🔢','5×5 주제 빙고','폰에 빙고판'],['song','🎤','노래 맞히기','로봇이 읽는 가사 듣고 버저'],['rank','📊','랭킹 게임','다수결 순위 맞히기'],['chosung','🔤','초성 물건 찾기','30초 안에 가져와!'],['final','🏆','최종 순위 발표','두구두구'],['wheel','🎡','1위의 돌려돌려돌림판','1위가 돌리기'],['mani','🎁','마니또 공개','두근두근 정체 공개']];
 let H_local={tick:null};
 function hostRender(){const s=S();app.innerHTML='';
   const top=h('div',{class:'H-top'},h('h1',{class:'title',text:'🎄 5시의 소녀들 파티 게임'}),h('span',{class:'sp'}),
@@ -256,8 +256,8 @@ const HG={
    for(let k=n-1;k>=n-(g.shown||0);k--){const r=rows[k];box.prepend(h('div',{class:'it'+(k===0?' p1':'')},h('span',{text:k===0?'👑':k===1?'🥈':k===2?'🥉':(k+1)+'위'}),nameTag(r.uid),h('em',{text:scoreOf(r.uid)+'점'})));}
    st.appendChild(box);
    if((g.shown||0)<n)ct.appendChild(h('button',{class:'btn y',onclick:()=>{const sh=(g.shown||0)+1;upd({final:{shown:sh}});if(sh===n)say('오늘의 우승자는, '+rows[0].name+'!');},text:(g.shown||0)===n-1?'👑 우승자 공개':'🥁 다음'}));
-   ct.appendChild(h('span',{class:'sp'}));ct.appendChild(h('button',{class:'btn g',onclick:()=>upd({ph:'wheel'}),text:'🎡 보상 돌림판으로 →'}));},
- wheel(st,ct,s){const g=s.wheel||{};const items=g.items||WHEEL_DEF;st.appendChild(h('h2',{class:'stage-h',text:'🎡 우승 보상 돌림판'}));
+   ct.appendChild(h('span',{class:'sp'}));ct.appendChild(h('button',{class:'btn g',onclick:()=>upd({ph:'wheel'}),text:'🎡 돌려돌려돌림판으로 →'}));},
+ wheel(st,ct,s){const g=s.wheel||{};const items=g.items||WHEEL_DEF;st.appendChild(h('h2',{class:'stage-h',text:'🎡 1위의 돌려돌려돌림판'}));
    const wrap=h('div',{class:'cv'});const cv=h('canvas',{class:'full'});wrap.appendChild(cv);st.appendChild(wrap);
    if(g.res!=null&&!g.spinning)st.appendChild(h('div',{class:'reveal',text:'🎉 '+items[g.res]}));
    requestAnimationFrame(()=>drawWheel(cv,items,g));
