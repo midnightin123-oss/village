@@ -1812,7 +1812,8 @@ function partyGo(){modal([h('div',{style:{textAlign:'center',fontSize:'46px'},te
   isAdmin()?h('a',{class:'btn-c',href:'party.html?host',style:{color:'#4A2E1B',display:'flex',alignItems:'center',justifyContent:'center',width:'100%',height:'42px',marginTop:'6px',textDecoration:'none'},text:'💻 진행 화면 열기 (현디)'}):null,
   h('button',{class:'btn-c',style:{width:'100%',height:'40px',marginTop:'6px'},onclick:closeModal,text:'마을에 좀 더 있을래'})]);}
 function partyBtn(){if(todayKey()<'1219'||S.scene!=='village'||app.querySelector('.party-go'))return;app.appendChild(h('button',{class:'party-go',onclick:partyGo,text:'🎮 파티 게임 입장'}));}
-function villageExtras(){setTimeout(partyBtn,600);setTimeout(preNotice,1200);setTimeout(bdayGift,1500);setTimeout(fvNotice,2200);if(placeOpenDay('office')&&!(S.me&&S.me.carouselSeen))setTimeout(carouselReveal,700);wishCards();}
+async function hdCards(){if(myId()!==HD_UID||isTest())return;const c=(S.me.sent&&S.me.sent.card)||{};const fs=friends();if(!fs.length||fs.every(([u])=>c[u]))return;const sent=JSON.parse(JSON.stringify(S.me.sent||{}));sent.card=sent.card||{};fs.forEach(([u])=>{if(!sent.card[u])sent.card[u]={ts:Date.now(),m:HD_CARD,c:1+(hashN(u)%4)};});await saveMe({sent});missionEvent('cards');}
+function villageExtras(){setTimeout(hdCards,2500);setTimeout(partyBtn,600);setTimeout(preNotice,1200);setTimeout(bdayGift,1500);setTimeout(fvNotice,2200);if(placeOpenDay('office')&&!(S.me&&S.me.carouselSeen))setTimeout(carouselReveal,700);wishCards();}
 function wishCards(){if(!SC||SC.kind!=='village'||!placeOpenDay('office'))return;const b=B.find(x=>x.id==='office');const ws=residents().map(([u,p])=>[u,u===myId()?S.me:p]).filter(([u,p])=>p&&p.wish);
   ws.forEach(([u,p],k)=>{const a=(k/Math.max(1,ws.length))*Math.PI-Math.PI;const x=b.cx+Math.cos(a)*70,y=b.base-40+Math.sin(a)*24;const c=h('img',{class:'spr wishcard',src:IMG('bq_card'),alt:'소원 카드',style:{left:x+'px',top:y+'px',width:'16px',zIndex:String(b.base+5),pointerEvents:'auto',cursor:'pointer',animationDelay:(k*.3)+'s'}});c.addEventListener('pointerdown',e=>{e.stopPropagation();modal([h('div',{class:'sticky-view'},h('small',{text:'🎠 '+(p.name||'소녀')+'의 소원 카드'}),h('p',{text:p.wish}))]);});SC.world.appendChild(c);});}
 function carouselReveal(){if(!SC||SC.kind!=='village')return;const b=B.find(x=>x.id==='office');const img=[...SC.world.querySelectorAll('img.spr')].find(e=>e.alt===b.name);P.path=null;P.lock=true;SC.camFocus={x:b.cx,y:b.base-120};
@@ -1900,7 +1901,10 @@ function myId(){return S.uid||'local';}
 function friends(){return residents().filter(([u])=>u!==myId());}
 function sentTo(kind,to){return ((S.me.sent||{})[kind]||{})[to];}
 async function sendThing(kind,to,data){const sent=JSON.parse(JSON.stringify(S.me.sent||{}));sent[kind]=sent[kind]||{};sent[kind][to]=Object.assign({ts:Date.now()},data);return saveMe({sent});}
-function inbox(kind){const me=myId();const out=[];for(const [u,p] of residents()){if(u===me)continue;const x=p.sent&&p.sent[kind]&&p.sent[kind][me];if(x)out.push({from:u,name:p.name,av:p.av,d:x});}return out.sort((a,b)=>(a.d.ts||0)-(b.d.ts||0));}
+const HD_UID='izZmqORLLMVOiWy2hRewYmST3cJ3',HD_CARD='나는 직접 준비했어';
+function inbox(kind){const me=myId();const out=[];for(const [u,p] of residents()){if(u===me)continue;const x=p.sent&&p.sent[kind]&&p.sent[kind][me];if(x)out.push({from:u,name:p.name,av:p.av,d:x});}
+  if(kind==='card'&&me!==HD_UID&&!out.some(x=>x.from===HD_UID)){const p=(residents().find(r=>r[0]===HD_UID)||[])[1]||{};out.push({from:HD_UID,name:p.name||'현디',av:p.av,d:{m:HD_CARD,ts:1797609000000,c:1+(hashN(me)%4)}});}
+  return out.sort((a,b)=>(a.d.ts||0)-(b.d.ts||0));}
 function pickFriend(title,sub,cb,mark){const fs=friends();if(!fs.length){toast('아직 다른 소녀가 입소 전이야 🥲');return;}
   modal([h('h2',{style:{textAlign:'center'},text:title}),sub?h('p',{style:{textAlign:'center',fontSize:'12px',lineHeight:'1.6',whiteSpace:'pre-line',margin:'0 0 8px'},text:sub}):null,
     h('div',{class:'fr-grid'},fs.map(([u,p])=>{const done=mark&&mark(u);return h('button',{class:'fr-it'+(done?' done':''),disabled:!!done,onclick:()=>{if(done)return;closeModal();cb(u,p);}},stackEl(p.av,54),h('b',{text:p.name}),done?h('span',{text:'✔ 완료'}):null);}))]);}
