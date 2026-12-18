@@ -1051,6 +1051,9 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .bd-fv{display:block;width:calc(100% - 24px);margin:0 12px 8px;height:44px;border:0;border-radius:12px;background:#C0392B;color:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 0 #7A1E16;animation:bdfvP 1.6s ease-in-out infinite}
 @keyframes bdfvP{50%{transform:scale(1.02)}}
 .fv-new{background:#FFF0EE;border:3px solid #D9483B;border-radius:12px;padding:8px 10px}.fv-newtag{display:inline-block;background:#D9483B;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;margin-right:6px;vertical-align:2px}
+.party-go{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:60;border:3px solid #7A1E16;background:#D9483B;color:#fff;font:inherit;font-weight:800;font-size:15px;padding:11px 20px;border-radius:999px;box-shadow:0 4px 0 #5a140e,0 0 0 4px rgba(255,255,255,.35);animation:pgo 1.4s ease-in-out infinite}
+@keyframes pgo{50%{transform:translateX(-50%) scale(1.06)}}
+body:has(.veil) .party-go,body:has(.cut) .party-go{display:none}
 </style>
 </head>
 <body>
@@ -1804,7 +1807,12 @@ function bdayGift(){const b=bdayDue();if(!b||document.querySelector('.veil'))ret
     h('div',{class:'bd-list'},h('div',null,h('span',{class:'nametag pill fx-'+b.fx,text:FX[b.fx][0]}),h('small',{text:'끝내 안 나오던 그 이펙트'})),h('div',null,h('b',{text:'❄ '+b.coins}),h('small',{text:'생일 축하금'}))),
     h('button',{class:'btn-g',style:{width:'100%',height:'48px',marginTop:'12px'},text:'🎂 선물 받기',onclick:async ev=>{ev.currentTarget.disabled=true;const fxs=(S.me.fxs||[]).slice();if(!fxs.includes(b.fx))fxs.push(b.fx);const p={coins:(S.me.coins||0)+b.coins,fxs,fx:b.fx};p['bday'+b.d]=1;await saveMe(p);refreshCoins();closeModal();sfx('ding');toast('🌈 이름표에 무지개 장착 완료!');broadcast('🎂 오늘은 '+b.name+' 생일! 다들 축하해줘 🎉','o_star');if(S.scene==='village')rerender&&rerender();}})]);};
   modal([h('h2',{style:{textAlign:'center'},text:'📦 '+b.name+' 앞으로 택배 왔어요'}),h('p',{class:'small',style:{textAlign:'center'},text:'상자를 톡 눌러서 열어봐'}),h('div',{style:{display:'flex',justifyContent:'center',padding:'10px 0'}},box)]);}
-function villageExtras(){setTimeout(preNotice,1200);setTimeout(bdayGift,1500);setTimeout(fvNotice,2200);if(placeOpenDay('office')&&!(S.me&&S.me.carouselSeen))setTimeout(carouselReveal,700);wishCards();}
+function partyGo(){modal([h('div',{style:{textAlign:'center',fontSize:'46px'},text:'🎮'}),h('h2',{style:{textAlign:'center'},text:'파티 게임 입장!'}),h('p',{class:'small',style:{textAlign:'center',lineHeight:'1.7'},text:'이제 진짜 파티 시작 🎄\n폰은 이 화면 그대로 게임에 들어가!'}),
+  h('a',{class:'btn-g',href:'party.html',style:{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',height:'50px',marginTop:'10px',textDecoration:'none',fontSize:'16px'},text:'🎮 게임 들어가기'}),
+  isAdmin()?h('a',{class:'btn-c',href:'party.html?host',style:{display:'flex',alignItems:'center',justifyContent:'center',width:'100%',height:'42px',marginTop:'6px',textDecoration:'none'},text:'💻 진행 화면 열기 (현디)'}):null,
+  h('button',{class:'btn-c',style:{width:'100%',height:'40px',marginTop:'6px'},onclick:closeModal,text:'마을에 좀 더 있을래'})]);}
+function partyBtn(){if(todayKey()<'1219'||S.scene!=='village'||app.querySelector('.party-go'))return;app.appendChild(h('button',{class:'party-go',onclick:partyGo,text:'🎮 파티 게임 입장'}));}
+function villageExtras(){setTimeout(partyBtn,600);setTimeout(preNotice,1200);setTimeout(bdayGift,1500);setTimeout(fvNotice,2200);if(placeOpenDay('office')&&!(S.me&&S.me.carouselSeen))setTimeout(carouselReveal,700);wishCards();}
 function wishCards(){if(!SC||SC.kind!=='village'||!placeOpenDay('office'))return;const b=B.find(x=>x.id==='office');const ws=residents().map(([u,p])=>[u,u===myId()?S.me:p]).filter(([u,p])=>p&&p.wish);
   ws.forEach(([u,p],k)=>{const a=(k/Math.max(1,ws.length))*Math.PI-Math.PI;const x=b.cx+Math.cos(a)*70,y=b.base-40+Math.sin(a)*24;const c=h('img',{class:'spr wishcard',src:IMG('bq_card'),alt:'소원 카드',style:{left:x+'px',top:y+'px',width:'16px',zIndex:String(b.base+5),pointerEvents:'auto',cursor:'pointer',animationDelay:(k*.3)+'s'}});c.addEventListener('pointerdown',e=>{e.stopPropagation();modal([h('div',{class:'sticky-view'},h('small',{text:'🎠 '+(p.name||'소녀')+'의 소원 카드'}),h('p',{text:p.wish}))]);});SC.world.appendChild(c);});}
 function carouselReveal(){if(!SC||SC.kind!=='village')return;const b=B.find(x=>x.id==='office');const img=[...SC.world.querySelectorAll('img.spr')].find(e=>e.alt===b.name);P.path=null;P.lock=true;SC.camFocus={x:b.cx,y:b.base-120};
@@ -1870,9 +1878,9 @@ async function eveWait(st){if((S.me.eveW||0)<st){S._eveT=Date.now();await saveMe
   const draw=()=>{if(!box.isConnected){clearInterval(S._eveI);return;}const [n,all,r]=eveCount(st);box.replaceChildren(h('div',{class:'eve-list'},r.map(([u,p])=>{const ok=((u===myId()?S.me:p).eveW||0)>=st||(isTest()&&String(u).startsWith('tf')&&Date.now()-(S._eveT||0)>4500);return h('div',{class:'eve-it'+(ok?' on':'')},h('b',{text:(p.name||'소녀')}),h('span',{text:ok?'✅ 왔어':'⏳ 오는 중'}));})),h('div',{class:'small',style:{textAlign:'center',marginTop:'8px'},text:n+' / '+all+' 모임'}),
       Date.now()-t0>600000&&n<all?h('button',{class:'btn-c',style:{width:'100%',marginTop:'8px',padding:'8px',fontSize:'12px'},onclick:()=>go(),text:'모인 사람끼리 먼저 시작하기'}):'');if(n>=all)go();};
   const go=()=>{clearInterval(S._eveI);closeModal();if(st===1&&!S.me.eveLit)saveMe({eveLit:1});if(st===1)playCut('treelight','3… 2… 1…\n점등! ✨',()=>{enterVillage({x:TREE.x,y:TREE.base+60});setTimeout(()=>toast('🚋 이제 다 같이 트램 정류장으로 모이자!'),600);},{capDelay:600});
-    else playCut('evetram','다 같이 출발! 🚋\n'+(todayKey()==='1218'?'내일 12.19, 진짜로 만나 💛':'오늘 밤, 진짜로 만나 💛'),()=>{enterVillage({x:TREE.x,y:TREE.base+60});missionEvent('eve');},{capDelay:1200});};
+    else playCut('evetram','다 같이 출발! 🚋\n'+(todayKey()==='1218'?'내일 12.19, 진짜로 만나 💛':'오늘 밤, 진짜로 만나 💛'),()=>{enterVillage({x:TREE.x,y:TREE.base+60});missionEvent('eve');setTimeout(partyGo,900);},{capDelay:1200});};
   modal([h('h2',{style:{textAlign:'center'},text:EVE_ST[st][0]+' 대기 중'}),h('div',{class:'small',style:{textAlign:'center'},text:'모두 '+EVE_ST[st][1]+'에 모이면 시작해!'}),box]);clearInterval(S._eveI);S._eveI=setInterval(draw,1000);draw();}
-function treeLighting(){playCut('treelight','3… 2… 1…\n점등! ✨',()=>playCut('evetram','다 같이 출발! 🚋\n'+(todayKey()==='1218'?'내일 12.19, 진짜로 만나 💛':'오늘 밤, 진짜로 만나 💛'),()=>{enterVillage({x:TREE.x,y:TREE.base+60});missionEvent('eve');},{capDelay:1200}),{capDelay:600});}
+function treeLighting(){playCut('treelight','3… 2… 1…\n점등! ✨',()=>playCut('evetram','다 같이 출발! 🚋\n'+(todayKey()==='1218'?'내일 12.19, 진짜로 만나 💛':'오늘 밤, 진짜로 만나 💛'),()=>{enterVillage({x:TREE.x,y:TREE.base+60});missionEvent('eve');setTimeout(partyGo,900);},{capDelay:1200}),{capDelay:600});}
 
 // ================= GENERIC INTERIOR =================
 function simpleRoom(o){stopLoop();clearPeers();S.scene=o.kind;S.arg=null;
