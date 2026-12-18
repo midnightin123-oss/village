@@ -167,15 +167,16 @@ function addScore(uid,n){const sc=Object.assign({},S().scores||{});sc[uid]=(sc[u
 function addScores(map){const sc=Object.assign({},S().scores||{});for(const u in map)sc[u]=(sc[u]||0)+map[u];return sc;}
 function nameTag(uid,extra){const n=nameOf(uid);return h('span',{class:'chip',style:{background:COLORS[n]||'#fff'}},n,extra||null);}
 (function(){const st=document.createElement('style');st.textContent=`
-.ag{display:flex;gap:22px;height:100%;align-items:stretch}
+.H.full{grid-template-columns:1fr}.H.full .H-top,.H.full .H-ctrl{grid-column:1}
+.ag{display:flex;gap:30px;height:100%;align-items:stretch}
 .ag-now{flex:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.ag-now .ic{font-size:110px;line-height:1}.ag-now .tm{display:inline-block;background:#2E7D4F;color:#fff;font-weight:700;border-radius:12px;padding:6px 14px;font-size:22px;margin-top:10px}
-.ag-now h2{font-size:44px;margin:12px 0 6px}.ag-now p{font-size:20px;color:var(--muted);margin:0}
+.ag-now .ic{font-size:150px;line-height:1;animation:bob 2s ease-in-out infinite}.ag-now .tm{display:inline-block;background:#2E7D4F;color:#fff;font-weight:700;border-radius:12px;padding:6px 14px;font-size:22px;margin-top:10px}
+.ag-now h2{font-size:58px;margin:18px 0 10px}.ag-now p{font-size:26px;color:var(--muted);margin:0;line-height:1.5;max-width:640px}
 .ag-list{flex:1;display:flex;flex-direction:column;gap:6px;overflow:auto}
-.ag-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:3px solid #E5CFA0;background:#fff;font-weight:700;font-size:15px;opacity:.55}
+.ag-list{flex:0 0 340px!important;justify-content:center}.ag-it{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:3px solid #E5CFA0;background:#fff;font-weight:700;font-size:18px;opacity:.55}
 .ag-it.now{opacity:1;border-color:var(--red);background:#FFF0EE;transform:scale(1.03)}
 .ag-it.past{opacity:.35;text-decoration:line-through}
-.ag-it b{background:#2E7D4F;color:#fff;border-radius:8px;padding:3px 7px;font-size:13px}.ag-it.g b{background:var(--red)}
+.ag-it b{background:#2E7D4F;color:#fff;border-radius:8px;padding:3px 7px;font-size:13px}.ag-it.g{color:var(--red)}
 .ag-on{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
 .intro{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
 .intro .no{font-size:22px;letter-spacing:.3em;color:var(--red);font-weight:700}.intro .ic{font-size:96px;line-height:1.1;margin-top:6px}
@@ -210,25 +211,25 @@ function ding(){const c=ac();if(!c)return;const t=c.currentTime;[880,1318].forEa
 
 // ============ 식순 ============
 const STEPS=[
- {t:'19:00',ic:'📸',name:'입장 & 포토타임',sub:'드레스코드: 🛌 잠옷 파티!'},
- {t:'19:20',ic:'🍗',name:'배달 파티',sub:'최종 투표로 고른 메뉴 냠냠'},
- {t:'20:10',ic:'🎮',name:'게임 타임 ①',sub:'GAME 1 빙고 · GAME 2 노래 맞히기',g:true},
+ {t:'19:00',ic:'📸',name:'입장 & 포토타임',sub:'🛌 잠옷 입고 등장! 오늘의 잠옷 패션쇼 찰칵찰칵 ✨'},
+ {t:'19:20',ic:'🍗',name:'배달 파티',sub:'배고픈 소녀들 집합 🍕 먹는 게 남는 거~ 냠냠 😋'},
+ {t:'20:10',ic:'🎮',name:'게임 타임 ①',sub:'몸풀기 시작! 🔢 빙고 한 판 · 🎤 노래 맞히기',g:true},
  {sub:1,ic:'🔢',name:'GAME 1 · 4×4 빙고',game:'bingo',no:1},
  {sub:1,ic:'🎤',name:'GAME 2 · 노래 맞히기',game:'song',no:2},
- {t:'20:40',ic:'🎁',name:'마니또 공개 & 선물 전달',sub:'한 달 동안 몰래 챙긴 내 마니또는?',game:'mani'},
- {t:'21:00',ic:'🎂',name:'해피뉴이어 케이크 점화식',sub:'각자 사 온 초 꽂고 불 밝히기, 소원 빌고 후-'},
- {t:'21:30',ic:'🎮',name:'게임 타임 ②',sub:'GAME 3 지목 게임 · GAME 4 초성 찾기',g:true},
+ {t:'20:40',ic:'🎁',name:'마니또 공개 & 선물 전달',sub:'🤫 한 달 동안 몰래 챙겨준 그 사람… 드디어 정체 공개! 💝',game:'mani'},
+ {t:'21:00',ic:'🎂',name:'해피뉴이어 케이크 점화식',sub:'🕯️ 각자 사 온 귀여운 초 꽂고 불 밝히기 🌟 소원 빌고 다 같이 후~'},
+ {t:'21:30',ic:'🎮',name:'게임 타임 ②',sub:'🔥 2라운드! 👉 이 중 누구? · 🏃‍♀️ 초성 찾기',g:true},
  {sub:1,ic:'👉',name:'GAME 3 · 이 중 누구?',game:'pick',no:3},
  {sub:1,ic:'🔤',name:'GAME 4 · 초성 물건 찾기',game:'chosung',no:4},
- {t:'21:50',ic:'🎲',name:'게임 타임 ③',sub:'GAME 5 현장 게임',g:true,game:'free',no:5},
- {t:'22:10',ic:'🏆',name:'최종 순위 발표',sub:'오늘의 우승자는?',game:'final'},
+ {t:'21:50',ic:'🎲',name:'게임 타임 ③',sub:'🎲 투표로 뽑은 현장 게임! 몸으로 부딪혀 💥',g:true,game:'free',no:5},
+ {t:'22:10',ic:'🏆',name:'최종 순위 발표',sub:'🥁 두구두구… 오늘의 우승자는?! 👑',game:'final'},
  {sub:1,ic:'🎡',name:'1위의 돌려돌려돌림판',game:'wheel'},
- {t:'22:25',ic:'🎬',name:'영화 보기',sub:'최종 투표로 고른 영화와 함께 밤새기'}];
+ {t:'22:25',ic:'🎬',name:'영화 보기',sub:'🍿 이불 덮고 팝콘 들고 · 밤새 수다는 덤 🌙'}];
 const INFO={
  bingo:['4×4 주제 빙고',['주제에 맞는 단어로 내 폰 빙고판 16칸 채우기','한 명씩 돌아가며 단어 외치기','내 판에 있으면 직접 눌러서 ✕','먼저 목표 줄 수 채우는 사람 승리! (1·2·3등 차등 점수)','첫 판 주제는 「5시의 소녀들」']],
- song:['노래 맞히기',['로봇이 노래 제목을 거꾸로 읽어줘','알겠으면 폰 버저 꾹!','제일 빨리 누른 사람이 정답 외치기','맞히면 +10점, 틀리면 다음 사람에게']],
+ song:['노래 맞히기',['로봇이 감정 1도 없이 가사를 읽어줘 🤖','알겠으면 폰 버저 꾹!','제일 빨리 누른 사람이 노래 제목 외치기','맞히면 +10점, 틀리면 다음 사람에게']],
  pick:['이 중 누구?',['화면에 질문이 떠','폰에서 딱 한 명 지목하기 (나는 못 골라)','다 제출하면 두구두구 결과 공개','제일 많이 지목된 사람 +10점']],
- chosung:['초성 물건 찾기',['초성이 뜨고 30초 카운트다운 시작','그 초성인 물건 아무거나 들고 오기','먼저 가져온 순서대로 1등 30 · 2등 20 · 3등 10점','4등부터는 점수 없음!']],
+ chosung:['초성 물건 찾기',['초성이 뜨고 30초 카운트다운 시작','그 초성인 물건 아무거나 들고 오기','들고 왔으면 내 폰에서 「🙋 가져왔어!」','먼저 누른 순서대로 1등 30 · 2등 20 · 3등 10점 (4등부터 0점)']],
  free:['현장 게임',['투표로 뽑힌 게임을 현장에서 진행','점수는 진행자가 직접 줘요']],
  mani:['마니또 공개',['이름을 누르면 그 사람의 마니또 공개','다 같이 추리하고 두구두구','공개되면 선물 전달 🎁']],
  final:['최종 순위 발표',['6위부터 차례로 공개','1위는 돌려돌려돌림판 한 판!']],
@@ -243,10 +244,10 @@ function goStep(i){i=Math.max(0,Math.min(STEPS.length-1,i));const st=STEPS[i];co
   if(g==='mani')return upd(Object.assign(base,{ph:'mani',mani:Object.assign({done:[]},s.mani||{},{cur:null,rev:false})}));
   if(g==='final')return upd(Object.assign(base,{ph:'final',final:{shown:0}}));
   if(g==='wheel')return upd(Object.assign(base,{ph:'wheel',wheel:{items:((s.wheel||{}).items)||WHEEL_DEF}}));}
-function agendaList(cur){const l=h('div',{class:'ag-list'});STEPS.forEach((st,i)=>{if(st.sub)return;const nx=STEPS.findIndex((x,k)=>k>i&&!x.sub);const now=cur>=i&&(nx<0||cur<nx);l.appendChild(h('div',{class:'ag-it'+(now?' now':'')+(cur>=nx&&nx>=0?' past':'')+(st.g?' g':'')},h('b',{text:st.t}),h('span',{text:st.ic+' '+st.name})));});return l;}
+function agendaList(cur){const l=h('div',{class:'ag-list'});STEPS.forEach((st,i)=>{if(st.sub===1)return;const nx=STEPS.findIndex((x,k)=>k>i&&x.sub!==1);const now=cur>=i&&(nx<0||cur<nx);l.appendChild(h('div',{class:'ag-it'+(now?' now':'')+(cur>=nx&&nx>=0?' past':'')+(st.g?' g':'')},h('span',{text:st.ic+' '+st.name})));});return l;}
 
 // ============ HOST ============
-const CHOSUNG=[['휴지','ㅎㅈ'],['양말','ㅇㅁ'],['컵','ㅋ'],['립밤','ㄹㅂ'],['카드','ㅋㄷ'],['볼펜','ㅂㅍ'],['머리끈','ㅁㄹㄲ'],['이어폰','ㅇㅇㅍ'],['충전기','ㅊㅈㄱ'],['휴대폰','ㅎㄷㅍ'],['쿠션','ㅋㅅ'],['숟가락','ㅅㄱㄹ'],['마스크','ㅁㅅㅋ'],['안경','ㅇㄱ'],['지갑','ㅈㄱ'],['담요','ㄷㅇ'],['수건','ㅅㄱ'],['거울','ㄱㅇ']];
+const CHOSUNG=[['컵 · 키 · 칼 · 콩','ㅋ'],['빗 · 볼 · 병 · 빵','ㅂ'],['책 · 초 · 차','ㅊ'],['펜 · 폰 · 팩','ㅍ'],['옷 · 약 · 알','ㅇ'],['귤 · 공 · 김','ㄱ'],['물 · 문 · 무','ㅁ'],['가방 · 가발 · 김밥','ㄱㅂ'],['바지 · 반지 · 봉지','ㅂㅈ'],['수건 · 시계 · 사과','ㅅㄱ'],['지갑 · 장갑','ㅈㄱ'],['카드 · 코드','ㅋㄷ'],['립밤 · 리본','ㄹㅂ'],['사진 · 상자 · 수저','ㅅㅈ'],['거울 · 과일','ㄱㅇ'],['접시 · 자석','ㅈㅅ'],['휴지 · 한지','ㅎㅈ']];
 const CS_NAME={'ㄱ':'기역','ㄲ':'쌍기역','ㄴ':'니은','ㄷ':'디귿','ㄹ':'리을','ㅁ':'미음','ㅂ':'비읍','ㅅ':'시옷','ㅇ':'이응','ㅈ':'지읒','ㅊ':'치읓','ㅋ':'키읔','ㅌ':'티읕','ㅍ':'피읖','ㅎ':'히읗'};
 const WHEEL_DEF=['🎬 2차 영화 선택권','💸 엔빵에서 1만원 빼주기','😈 벌칙자 + 벌칙 고르기','🧽 뒷정리·설거지 면제','🍰 케이크 제일 큰 조각','📍 다음 모임 메뉴·장소 결정권','🔄 한 번 더!'];
 const SONGS_DEF=[['빌려온 고양이','ILLIT'],['해야','IVE'],['아파트','ROSÉ & Bruno Mars'],['투 배드','G-DRAGON'],['오늘만 아이 러브 유','BOYNEXTDOOR'],['고민중독','QWER'],['한 페이지가 될 수 있게','DAY6'],['슈퍼노바','aespa'],['뛰어','BLACKPINK'],['아이 두 미','KiiiKiii']].map(([a,b])=>({l:a.split('').reverse().join(''),a:a+' — '+b}));
@@ -265,19 +266,19 @@ function hostRender(){const s=S();app.innerHTML='';const si=s.step||0;const st=S
   side.appendChild(h('button',{class:'btn',style:{marginTop:'auto',fontSize:'12px'},onclick:async()=>{if(!confirm('점수랑 게임 기록을 전부 0으로 돌릴까?'))return;await Store.resetAll();await Store.setState({ph:'agenda',step:0,scores:{}});},text:'🧹 전체 초기화'}));
   if(s.intro&&st.game&&INFO[st.game]){const [tt,rules]=INFO[st.game];stage.appendChild(h('div',{class:'intro'},st.no?h('div',{class:'no',text:'GAME '+st.no}):null,h('div',{class:'ic',text:st.ic}),h('h2',{text:tt}),h('ul',null,rules.map(r=>h('li',{text:r})))));
     ctrl.appendChild(h('button',{class:'btn g',style:{fontSize:'18px'},onclick:()=>{ding();upd({intro:false});},text:'▶ 게임 시작'}));}
-  else if(s.ph==='agenda'||!s.ph||s.ph==='lobby'){stage.appendChild(h('div',{class:'ag'},h('div',{class:'ag-now'},h('div',{class:'ic',text:st.ic}),st.t?h('span',{class:'tm',text:st.t}):null,h('h2',{text:st.name}),h('p',{text:st.sub||''}),
+  else if(s.ph==='agenda'||!s.ph||s.ph==='lobby'){stage.appendChild(h('div',{class:'ag'},h('div',{class:'ag-now'},h('div',{class:'ic',text:st.ic}),h('h2',{text:st.name}),h('p',{text:typeof st.sub==='string'?st.sub:''}),
       si===0?h('div',{class:'ag-on'},Store.roster.map(r=>h('span',{class:'chip',style:{background:online(r.uid)?COLORS[r.name]:'#eee',opacity:online(r.uid)?1:.5}},(online(r.uid)?'🙋 ':'💤 ')+r.name))):null,
       si===0?h('p',{style:{fontSize:'14px',marginTop:'10px'},text:'📱 빌리지 마을의 「🎮 파티 게임 입장」 버튼으로 들어와!'}):null),agendaList(si)));}
   else (HG[s.ph]||(()=>{}))(stage,ctrl,s);
   const nav=h('div',{class:'stepbar'},h('button',{class:'btn',disabled:si<=0,onclick:()=>{rushStop();goStep(si-1);},text:'◀ 이전'}),h('span',{class:'pill',text:(si+1)+' / '+STEPS.length+' · '+st.name}),h('button',{class:'btn y',disabled:si>=STEPS.length-1,onclick:()=>{rushStop();goStep(si+1);},text:'다음 ▶'}));
   ctrl.prepend(nav);if(ctrl.children.length>1)nav.after(h('span',{class:'sp'}));
-  app.appendChild(h('div',{class:'H'},top,stage,side,ctrl));}
+  const full=!s.intro&&(s.ph==='agenda'||!s.ph||s.ph==='lobby');app.appendChild(h('div',{class:'H'+(full?' full':'')},top,stage,full?null:side,ctrl));}
 const HG={
  song(st,ct,s){const g=s.song||{};const custom=lsG('pp_songs',null);const qs=(custom&&custom.length)?custom:SONGS_DEF;const q=qs[g.qi||0]||null;
-   st.appendChild(h('h2',{class:'stage-h',text:'🎤 로봇이 거꾸로 읽는 노래 제목!'}));
-   if(g.edit){const ta=h('textarea',{class:'qbox',placeholder:'한 줄에 한 문제\n로봇이 읽을 말 | 정답\n(비워서 저장하면 기본 문제로 돌아가)'});ta.value=(custom||[]).map(x=>x.l+(x.a?' | '+x.a:'')).join('\n');
+   st.appendChild(h('h2',{class:'stage-h',text:(custom&&custom.length)?'🎤 로봇이 읽는 가사, 무슨 노래?':'🎤 로봇이 거꾸로 읽는 노래 제목!'}));
+   if(g.edit){const ta=h('textarea',{class:'qbox',style:{minHeight:'240px'},placeholder:'한 줄에 한 문제\n가사 | 정답(노래 제목 - 가수)\n\n저장하면 순서가 랜덤으로 섞여!\n(비워서 저장하면 기본 문제로 돌아가)'});ta.value=(custom||[]).map(x=>x.l+(x.a?' | '+x.a:'')).join('\n');
      st.appendChild(h('p',{class:'muted',style:{fontSize:'13px',margin:'0 0 6px'},text:'이 노트북에만 저장돼'}));st.appendChild(ta);
-     ct.appendChild(h('button',{class:'btn g',onclick:()=>{const arr=ta.value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [l,a]=x.split('|');return {l:(l||'').trim(),a:(a||'').trim()};}).filter(x=>x.l);lsS('pp_songs',arr.length?arr:null);upd({song:{qi:0,rid:Date.now(),x:[],rev:false,edit:false}});},text:'저장'}));return;}
+     ct.appendChild(h('button',{class:'btn g',onclick:()=>{const arr=ta.value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [l,a]=x.split('|');return {l:(l||'').trim(),a:(a||'').trim()};}).filter(x=>x.l);lsS('pp_songs',arr.length?shuffle(arr):null);upd({song:{qi:0,rid:Date.now(),x:[],rev:false,edit:false}});},text:'🔀 섞어서 저장'}));return;}
    st.appendChild(h('div',{style:{textAlign:'center',fontSize:'15px'},class:'muted',text:'문제 '+((g.qi||0)+1)+' / '+qs.length}));
    st.appendChild(h('div',{style:{textAlign:'center',fontSize:'80px',margin:'4px 0'},text:'🤖🔊'}));
    if(q&&g.shown)st.appendChild(h('div',{style:{textAlign:'center',fontSize:'40px',fontWeight:'700',letterSpacing:'.1em'},text:q.l}));
@@ -286,25 +287,28 @@ const HG={
    const xs=g.x||[];const first=bz.find(([u])=>!xs.includes(u));
    const list=h('div',{class:'bzl'});bz.forEach(([u,p],i)=>list.appendChild(h('div',{class:'bz'+(first&&u===first[0]?' first':'')+(xs.includes(u)?' x':'')},h('span',{text:(i+1)+'.'}),nameTag(u),h('em',{text:i?'+'+(((p.bz||0)-(bz[0][1].bz||0))/1000).toFixed(2)+'초':'⚡ 제일 빨라!'}))));
    if(!bz.length)list.appendChild(h('div',{class:'hint',style:{fontSize:'16px'},text:'버저 대기 중… 🔔'}));st.appendChild(list);
-   ct.appendChild(h('button',{class:'btn y',onclick:()=>{if(q)say(q.l,true);},text:'🔊 읽기'}));
+   ct.appendChild(h('button',{class:'btn y',onclick:()=>{if(q)say(q.l,true);},text:'🔊 읽기 / 다시 읽기'}));
    ct.appendChild(h('button',{class:'btn',onclick:()=>upd({song:Object.assign({},g,{shown:!g.shown})}),text:g.shown?'🙈 글자 숨기기':'👀 글자로 보기'}));
    ct.appendChild(h('button',{class:'btn',disabled:!first||g.rev,onclick:async()=>{ding();await upd({scores:addScores({[first[0]]:10}),song:Object.assign({},S().song,{rev:true})});},text:'⭕ 정답 +10'}));
    ct.appendChild(h('button',{class:'btn',disabled:!first||g.rev,onclick:()=>upd({song:Object.assign({},g,{x:xs.concat([first[0]])})}),text:'❌ 땡'}));
    ct.appendChild(h('button',{class:'btn',onclick:()=>upd({song:Object.assign({},g,{rev:true})}),text:'정답 공개'}));
    ct.appendChild(h('button',{class:'btn',onclick:()=>upd({song:Object.assign({},g,{edit:true})}),text:'✏️'}));
    ct.appendChild(h('button',{class:'btn g',disabled:(g.qi||0)>=qs.length-1,onclick:()=>upd({song:{qi:(g.qi||0)+1,rid:Date.now(),x:[],rev:false}}),text:'다음 문제 →'}));},
- chosung(st,ct,s){const g=s.cs||{};const ord=g.ord||[];st.appendChild(h('h2',{class:'stage-h',text:'🔤 이 초성, 아무 물건이나 들고 와!'}));
+ chosung(st,ct,s){const g=s.cs||{};const xs=g.x||[];st.appendChild(h('h2',{class:'stage-h',text:'🔤 이 초성, 아무 물건이나 들고 와!'}));
    if(!g.q){st.appendChild(h('div',{class:'hint',style:{fontSize:'20px',marginTop:'40px'},text:'「다음 초성」을 누르면 30초 시작!'}));}
    else{st.appendChild(h('div',{class:'big',text:g.q}));const tb=h('div',{class:'timer'},h('i',{style:{width:'100%'}}));st.appendChild(tb);const left=h('div',{style:{textAlign:'center',fontSize:'26px',fontWeight:'700'}});st.appendChild(left);
      const tick=()=>{const r=Math.max(0,g.end-Date.now());tb.firstChild.style.width=(r/300)+'%';left.textContent=r>0?Math.ceil(r/1000)+'초':'⏰ 시간 끝!';if(r<=0){clearInterval(H_local.tick);}};clearInterval(H_local.tick);H_local.tick=setInterval(tick,250);tick();
-     if(ord.length)st.appendChild(h('div',{class:'arr'},ord.map((u,i)=>h('span',{class:'it'},['🥇','🥈','🥉'][i]+' ',nameTag(u),' +'+[30,20,10][i]))));
+     const arr=Object.entries(Store.players).filter(([u,p])=>p.buzz===g.rid).sort((a,b)=>(a[1].bz||0)-(b[1].bz||0)).map(([u])=>u);const ok=arr.filter(u=>!xs.includes(u));
+     if(ok.length>=3&&RUSH)rushStop();
+     if(arr.length){const l=h('div',{class:'bzl'});arr.forEach(u=>{const k=ok.indexOf(u);l.appendChild(h('div',{class:'bz'+(k===0?' first':'')+(xs.includes(u)?' x':'')},h('span',{text:k>=0&&k<3?['🥇','🥈','🥉'][k]:'·'}),nameTag(u),h('em',{text:k>=0&&k<3?'+'+[30,20,10][k]+'점':(xs.includes(u)?'땡':'점수 없음')}),
+         g.scored?null:h('button',{class:'btn',style:{padding:'4px 10px',fontSize:'13px',marginLeft:'8px'},onclick:()=>upd({cs:Object.assign({},g,{x:xs.includes(u)?xs.filter(y=>y!==u):xs.concat([u])})}),text:xs.includes(u)?'되돌리기':'❌ 땡'})));});st.appendChild(l);}
+     else st.appendChild(h('div',{class:'hint',style:{fontSize:'16px'},text:'가져온 사람은 폰에서 「🙋 가져왔어!」 누르기'}));
      if(g.rev)st.appendChild(h('div',{class:'reveal',style:{fontSize:'24px'},text:'예시: '+g.a+' (초성만 맞으면 다 인정!)'}));
-     if(ord.length<3){st.appendChild(h('div',{class:'hint',text:'가져온 순서대로 이름 누르기 → 1등 30 · 2등 20 · 3등 10점'}));const r=h('div',{class:'row',style:{justifyContent:'center',marginTop:'6px'}});
-       Store.roster.forEach(x=>{const done=ord.includes(x.uid);r.appendChild(h('button',{class:'btn',disabled:done,style:{background:COLORS[x.name]},onclick:async()=>{const o2=ord.concat([x.uid]);const pts=[30,20,10][ord.length];ding();if(o2.length>=3)rushStop();await upd({scores:addScores({[x.uid]:pts}),cs:Object.assign({},g,{ord:o2})});},text:x.name}));});st.appendChild(r);}}
+     if(ok.length&&!g.scored)ct.appendChild(h('button',{class:'btn g',onclick:()=>{const m={};ok.slice(0,3).forEach((u,i)=>m[u]=[30,20,10][i]);ding();rushStop();upd({scores:addScores(m),cs:Object.assign({},g,{scored:true})});},text:'🏅 점수 주기 (30/20/10)'}));}
    ct.appendChild(h('button',{class:'btn y',disabled:!g.q,onclick:()=>say(g.q.split('').map(c=>CS_NAME[c]||c).join(' ')),text:'🔊 초성 읽기'}));
    ct.appendChild(h('button',{class:'btn',disabled:!g.q,onclick:()=>upd({cs:Object.assign({},g,{rev:true})}),text:'예시 정답'}));
    ct.appendChild(h('button',{class:'btn',onclick:()=>rushStop(),text:'🔇 음악 끄기'}));
-   ct.appendChild(h('button',{class:'btn g',onclick:()=>{const used=g.used||[];let pool=CHOSUNG.filter(x=>!used.includes(x[0]));if(!pool.length)pool=CHOSUNG;const [a,q]=pool[Math.floor(Math.random()*pool.length)];const end=Date.now()+30000;upd({cs:{q,a,end,ord:[],used:used.concat([a])}});setTimeout(()=>say(q.split('').map(c=>CS_NAME[c]||c).join(' ')),200);setTimeout(()=>rushStart(end),1600);},text:'다음 초성 (30초) →'}));},
+   ct.appendChild(h('button',{class:'btn g',onclick:()=>{const used=g.used||[];let pool=CHOSUNG.filter(x=>!used.includes(x[1]));if(!pool.length)pool=CHOSUNG;const [a,q]=pool[Math.floor(Math.random()*pool.length)];const end=Date.now()+30000;upd({cs:{q,a,end,rid:Date.now(),x:[],used:used.concat([q])}});setTimeout(()=>say(q.split('').map(c=>CS_NAME[c]||c).join(' ')),200);setTimeout(()=>rushStart(end),1600);},text:'다음 초성 (30초) →'}));},
  bingo(st,ct,s){const g=s.bingo||{};
    if(g.stage!=='play'){st.appendChild(h('h2',{class:'stage-h',text:'🔢 4×4 빙고 · 준비'}));
      const tops=s.btopics||['5시의 소녀들'];const bti=s.bti||0;const tp=h('input',{class:'in',style:{width:'100%'},placeholder:'빙고 주제 (자유롭게)'});tp.value=g.topic||tops[bti]||'';
@@ -389,12 +393,13 @@ function playerRender(){const s=S();const me=Store.mine();app.innerHTML='';
   if(s.intro){const st=STEPS[s.step||0]||{};body.appendChild(h('div',{class:'wait',text:st.ic||'🎮'}));if(st.no)body.appendChild(h('div',{style:{color:'var(--red)',fontWeight:'700',letterSpacing:'.2em'},text:'GAME '+st.no}));body.appendChild(h('h2',{text:(INFO[st.game]||[st.name])[0]}));body.appendChild(h('p',{class:'muted',text:'규칙 설명 중! 큰 화면 봐줘 👀'}));}
   else (PG[s.ph]||PG.wait)(body,s,me);app.appendChild(h('div',{class:'P'},top,body));}
 const PG={
- wait(b,s){const st=STEPS[s.step||0]||STEPS[0];b.appendChild(h('div',{class:'wait',text:st.ic}));if(st.t)b.appendChild(h('span',{class:'pill',text:st.t}));b.appendChild(h('h2',{text:st.name}));b.appendChild(h('p',{class:'muted',text:st.sub||'큰 화면을 봐줘 👀'}));},
+ wait(b,s){const st=STEPS[s.step||0]||STEPS[0];b.appendChild(h('div',{class:'wait',text:st.ic}));b.appendChild(h('h2',{text:st.name}));b.appendChild(h('p',{class:'muted',text:(typeof st.sub==='string'?st.sub:'큰 화면을 봐줘 👀')}));},
  song(b,s,me){const g=s.song||{};if(g.edit){PG.wait(b,s);return;}const pressed=me.buzz===g.rid;const x=(g.x||[]).includes(Store.me.uid);
    b.appendChild(h('h2',{text:'🎤 노래 맞히기'}));b.appendChild(h('p',{class:'muted',text:x?'이번 문제는 땡! 다음 기회에 😭':pressed?'버저 눌렀어! 큰 화면 봐줘':'알겠으면 바로 눌러!'}));
    b.appendChild(h('button',{class:'buzz',disabled:pressed||x||g.rev,onclick:()=>{if(navigator.vibrate)navigator.vibrate(80);Store.setMine({buzz:g.rid});},text:pressed?'✔':'버저!'}));},
- chosung(b,s){const g=s.cs||{};b.appendChild(h('h2',{text:'🔤 초성 물건 찾기'}));if(!g.q){b.appendChild(h('p',{class:'muted',text:'곧 초성이 나와!'}));return;}
-   b.appendChild(h('div',{class:'big',style:{fontSize:'90px'},text:g.q}));b.appendChild(h('p',{style:{fontSize:'18px',fontWeight:'700'},text:'이 초성 물건 들고 와! 🏃‍♀️'}));},
+ chosung(b,s,me){const g=s.cs||{};b.appendChild(h('h2',{text:'🔤 초성 물건 찾기'}));if(!g.q){b.appendChild(h('p',{class:'muted',text:'곧 초성이 나와!'}));return;}const done=me.buzz===g.rid;
+   b.appendChild(h('div',{class:'big',style:{fontSize:'90px'},text:g.q}));b.appendChild(h('p',{style:{fontSize:'16px',fontWeight:'700',margin:'4px 0 14px'},text:done?'✅ 접수 완료! 노트북 확인 👀':'물건 들고 오면 바로 눌러! 🏃‍♀️'}));
+   b.appendChild(h('button',{class:'buzz',style:{fontSize:'30px'},disabled:done||g.scored,onclick:()=>{if(navigator.vibrate)navigator.vibrate(80);Store.setMine({buzz:g.rid});},text:done?'✔':'🙋 가져왔어!'}));},
  bingo(b,s,me){const g=s.bingo||{};if(!g.rid||g.stage==='setup'){PG.wait(b,s);return;}const my=me.bingo&&me.bingo.rid===g.rid?me.bingo:null;
    if(P_local.rid!==g.rid){P_local.rid=g.rid;P_local.grid=my&&my.cells?my.cells.slice():Array(16).fill('');}
    b.style.justifyContent='flex-start';b.appendChild(h('h2',{style:{fontSize:'17px'},text:'🔢 「'+g.topic+'」'}));
