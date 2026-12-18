@@ -1674,14 +1674,14 @@ function enterVillage(spawn,after){if(TR.mode==='ride'){TR.mode='loop';TR.hold=f
     if(b.id==='pub'){const op=todayKey()>='1116';doors.push({x:b.cx,y:b.base+14,r:44,locked:!op,label:op?(todayKey()<'1119'?'🍻 펍 들어가기 (가오픈)':'🍻 펍 들어가기'):'🍻 펍 · 11.16 가오픈 🔒',act:()=>op?enterPub():toast('🍻 펍은 11.16 자정에 가오픈해!')});return;}
     if(b.id==='writers'){const op=todayKey()>='1117';doors.push({x:b.cx,y:b.base+14,r:44,locked:!op,label:op?'✍️ 회의실 들어가기':'✍️ 회의실 · 11.17 오픈 🔒',act:()=>op?enterWriters():toast('✍️ 회의실은 11.17 자정에 열려!')});return;}
     if(b.id==='board'){doors.push({x:b.cx,y:b.base+14,r:50,label:'📌 게시판 보기',act:openBoardUI});return;}
-    const ENTER={cafe:enterCafe,diner:enterDiner,tram:()=>{if(eveOn()&&(S.me.eveW||0)>=1)eveWait(2);else callTram();},theater:enterTheater,office:enterCarousel,flower:enterFlower,post:enterPost,gift:enterGift,books:enterBooks,clinic:enterClinic,museum:enterGallery,police:enterPolice,gym:enterStudio,townhall:()=>todayKey()==='1216'?runwayFlow():(todayKey()==='1217'&&!isDone('1217')?awardVideo():enterTownhall())};
+    const ENTER={cafe:enterCafe,diner:enterDiner,tram:()=>{if(eveOn()&&(S.me[EVK()]||0)>=1)eveWait(2);else callTram();},theater:enterTheater,office:enterCarousel,flower:enterFlower,post:enterPost,gift:enterGift,books:enterBooks,clinic:enterClinic,museum:enterGallery,police:enterPolice,gym:enterStudio,townhall:()=>todayKey()==='1216'?runwayFlow():(todayKey()==='1217'&&!isDone('1217')?awardVideo():enterTownhall())};
     doors.push({x:b.cx,y:b.base+14,r:44,locked:!od,label:()=>od?(b.id==='office'?'🎠 회전목마':b.id==='tram'?'🚋 트램 부르기':ENTER[b.id]?b.name+' 들어가기':(od===todayKey()&&!isDone(od)?b.name+' · 오늘의 미션 📮':b.name)):(nx?b.name+' · '+fmt(nx)+' 오픈 🔒':b.name),act:()=>{if(ENTER[b.id])return ENTER[b.id]();if(od)missionCard(od,'좋아!',()=>{});}});});
   villaDoors().forEach(d=>doors.push(d));
   if(gachaOpen())doors.push({x:GACHA_POS.x,y:GACHA_POS.y+12,r:40,label:'🎰 가챠 돌리기 (❄'+GACHA_PRICE+')',act:()=>openGacha(false)});
   HOUSES.forEach((hh,i)=>{const r=res[i];const carry=()=>r&&(S.me.inv||[]).find(x=>(x.k==='bqout'||x.k==='gift')&&x.to===r[0]);doors.push({x:hh.cx,y:hh.base+14,r:40,locked:!r,label:()=>{if(!r)return '빈 집';const c=carry();if(c)return c.k==='gift'?'🎁 '+r[1].name+'네 우체통에 몰래 선물 넣기':'💐 '+r[1].name+'네 우체통에 꽃다발 넣기';return (r[0]===(S.uid||'local'))?'우리 집 들어가기':r[1].name+'네 놀러가기';},act:()=>{if(!r)return;const c=carry();if(c)placeAtDoor(c);else enterRoom(r[0]);}});
     if(r&&r[0]===myId())doors.push({x:hh.cx-HOUSE_W*.36,y:hh.base+16,r:24,label:()=>{const n=mailCount();return '📮 우체통 열기'+(n?' ('+n+')':'');},act:openMailbox});});
   castingProps(world,doors);snowmenProps(world,doors);
-  doors.push({x:TREE.x,y:TREE.base+30,r:90,hide:()=>!!S.hang,label:()=>eveOn()?((S.me.eveW||0)>=1?'🎄 점등식 대기 중…':'🎄 점등식 대기하기'):'🎄 트리에 오너먼트 달기',act:()=>eveOn()?eveWait(1):startHang()});
+  doors.push({x:TREE.x,y:TREE.base+30,r:90,hide:()=>!!S.hang,label:()=>eveOn()?((S.me[EVK()]||0)>=1?'🎄 점등식 대기 중…':'🎄 점등식 대기하기'):'🎄 트리에 오너먼트 달기',act:()=>eveOn()?eveWait(1):startHang()});
   SC={kind:'village',stage,world,w:WW,h:WH,zoom:1,cell:20,speed:190,charH:62,camLift:30,padTop:0,padBottom:110,walkable:villageWalkable,doors,
     hitTest:(x,y)=>{for(const b of B){const hgt=b.w*b.ar;if(!b.noDoor&&!b.hidden&&x>b.cx-b.w/2&&x<b.cx+b.w/2&&y>b.base-hgt&&y<b.base)return {x:b.cx,y:b.base+24};}
       for(const hh of HOUSES){if(x>hh.cx-HOUSE_W/2&&x<hh.cx+HOUSE_W/2&&y>hh.base-HOUSE_W*HOUSE_AR&&y<hh.base)return {x:hh.cx,y:hh.base+24};}
@@ -1811,7 +1811,7 @@ function partyGo(){modal([h('div',{style:{textAlign:'center',fontSize:'46px'},te
   h('a',{class:'btn-g',href:'party.html',style:{color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',width:'100%',height:'50px',marginTop:'10px',textDecoration:'none',fontSize:'16px'},text:'🎮 게임 들어가기'}),
   isAdmin()?h('a',{class:'btn-c',href:'party.html?host',style:{color:'#4A2E1B',display:'flex',alignItems:'center',justifyContent:'center',width:'100%',height:'42px',marginTop:'6px',textDecoration:'none'},text:'💻 진행 화면 열기 (현디)'}):null,
   h('button',{class:'btn-c',style:{width:'100%',height:'40px',marginTop:'6px'},onclick:closeModal,text:'마을에 좀 더 있을래'})]);}
-function partyBtn(){if(todayKey()<'1219'||S.scene!=='village'||app.querySelector('.party-go'))return;app.appendChild(h('button',{class:'party-go',onclick:partyGo,text:'🎮 파티 게임 입장'}));}
+function partyBtn(){if(todayKey()<'1219'||!(S.me&&S.me.pgo)||S.scene!=='village'||app.querySelector('.party-go'))return;app.appendChild(h('button',{class:'party-go',onclick:partyGo,text:'🎮 파티 게임 입장'}));}
 async function hdCards(){if(myId()!==HD_UID||isTest())return;const c=(S.me.sent&&S.me.sent.card)||{};const fs=friends();if(!fs.length||fs.every(([u])=>c[u]))return;const sent=JSON.parse(JSON.stringify(S.me.sent||{}));sent.card=sent.card||{};fs.forEach(([u])=>{if(!sent.card[u])sent.card[u]={ts:Date.now(),m:HD_CARD,c:1+(hashN(u)%4)};});await saveMe({sent});missionEvent('cards');}
 function villageExtras(){setTimeout(hdCards,2500);setTimeout(partyBtn,600);setTimeout(preNotice,1200);setTimeout(bdayGift,1500);setTimeout(fvNotice,2200);if(placeOpenDay('office')&&!(S.me&&S.me.carouselSeen))setTimeout(carouselReveal,700);wishCards();}
 function wishCards(){if(!SC||SC.kind!=='village'||!placeOpenDay('office'))return;const b=B.find(x=>x.id==='office');const ws=residents().map(([u,p])=>[u,u===myId()?S.me:p]).filter(([u,p])=>p&&p.wish);
@@ -1872,16 +1872,20 @@ function enterCarousel(tab){const b=B.find(x=>x.id==='office');tab=tab||'ride';c
   const ws=residents().map(([u,p])=>[u,u===myId()?S.me:p]).filter(([u,p])=>p&&p.wish);
   modal([tabs,ws.length?h('div',{class:'tm-list'},ws.map(([u,p])=>h('div',{class:'tm-it'},h('b',{text:'🃏 '+(p.name||'소녀')}),h('span',{text:p.wish})))):h('p',{class:'small',style:{textAlign:'center',padding:'16px 0'},text:'아직 걸린 소원 카드가 없어'}),
     rode?h('button',{class:'btn-g',style:{width:'100%',height:'46px',marginTop:'8px'},text:S.me.wish?'✏️ 내 소원 고쳐 쓰기':'✏️ 내 소원 카드 쓰기',onclick:()=>textMission('🎠 소원 카드 쓰기','회전목마에 소원 카드를 걸어줘 ✨','내 소원은…','wish','carousel',false)}):h('div',{class:'small',style:{textAlign:'center',marginTop:'8px'},text:'🔒 소원 카드는 회전목마를 타고 나서 쓸 수 있어'})]);}
-function eveOn(){const d=todayKey();return d==='1218'||(d>='1219'&&d<='1221'&&!isDone('1218'));}
+function eveP(){return todayKey()>='1219';}
+function EVK(){return eveP()?'eveP':'eveW';}
+function eveOn(){const d=todayKey();return d==='1218'||(d>='1219'&&d<='1221'&&!(S.me&&S.me.pgo));}
+function tramCap(){return '다 같이 출발! 🚋\n'+(todayKey()==='1218'?'내일 12.19, 진짜로 만나 💛':'파티 게임장으로 GO 🎮');}
+function tramEnd(){enterVillage({x:TREE.x,y:TREE.base+60});missionEvent('eve');if(eveP()){S.me.pgo=1;saveMe({pgo:1});setTimeout(partyBtn,300);setTimeout(partyGo,900);}}
 const EVE_ST={1:['🎄 점등식','트리 앞'],2:['🚋 다 같이 출발','트램 정류장']};
-function eveCount(st){const r=residents();const ready=r.filter(([u,p])=>((u===myId()?S.me:p).eveW||0)>=st||(isTest()&&String(u).startsWith('tf')&&Date.now()-(S._eveT||0)>4500));return [ready.length,r.length,r];}
-async function eveWait(st){if((S.me.eveW||0)<st){S._eveT=Date.now();await saveMe({eveW:st,eveTs:Date.now()});}const box=h('div');let t0=Date.now();
-  const draw=()=>{if(!box.isConnected){clearInterval(S._eveI);return;}const [n,all,r]=eveCount(st);box.replaceChildren(h('div',{class:'eve-list'},r.map(([u,p])=>{const ok=((u===myId()?S.me:p).eveW||0)>=st||(isTest()&&String(u).startsWith('tf')&&Date.now()-(S._eveT||0)>4500);return h('div',{class:'eve-it'+(ok?' on':'')},h('b',{text:(p.name||'소녀')}),h('span',{text:ok?'✅ 왔어':'⏳ 오는 중'}));})),h('div',{class:'small',style:{textAlign:'center',marginTop:'8px'},text:n+' / '+all+' 모임'}),
-      Date.now()-t0>600000&&n<all?h('button',{class:'btn-c',style:{width:'100%',marginTop:'8px',padding:'8px',fontSize:'12px'},onclick:()=>go(),text:'모인 사람끼리 먼저 시작하기'}):'');if(n>=all)go();};
+function eveCount(st){const r=residents();const ready=r.filter(([u,p])=>((u===myId()?S.me:p)[EVK()]||0)>=st||(isTest()&&String(u).startsWith('tf')&&Date.now()-(S._eveT||0)>4500));return [ready.length,r.length,r];}
+async function eveWait(st){if((S.me[EVK()]||0)<st){S._eveT=Date.now();await saveMe({[EVK()]:st,eveTs:Date.now()});}const box=h('div');let t0=Date.now();
+  const draw=()=>{if(!box.isConnected){clearInterval(S._eveI);return;}const [n,all,r]=eveCount(st);box.replaceChildren(h('div',{class:'eve-list'},r.map(([u,p])=>{const ok=((u===myId()?S.me:p)[EVK()]||0)>=st||(isTest()&&String(u).startsWith('tf')&&Date.now()-(S._eveT||0)>4500);return h('div',{class:'eve-it'+(ok?' on':'')},h('b',{text:(p.name||'소녀')}),h('span',{text:ok?'✅ 왔어':'⏳ 오는 중'}));})),h('div',{class:'small',style:{textAlign:'center',marginTop:'8px'},text:n+' / '+all+' 모임'}),
+      Date.now()-t0>(eveP()?90000:600000)&&n<all?h('button',{class:'btn-c',style:{width:'100%',marginTop:'8px',padding:'8px',fontSize:'12px'},onclick:()=>go(),text:'모인 사람끼리 먼저 시작하기'}):'');if(n>=all)go();};
   const go=()=>{clearInterval(S._eveI);closeModal();if(st===1&&!S.me.eveLit)saveMe({eveLit:1});if(st===1)playCut('treelight','3… 2… 1…\n점등! ✨',()=>{enterVillage({x:TREE.x,y:TREE.base+60});setTimeout(()=>toast('🚋 이제 다 같이 트램 정류장으로 모이자!'),600);},{capDelay:600});
-    else playCut('evetram','다 같이 출발! 🚋\n'+(todayKey()==='1218'?'내일 12.19, 진짜로 만나 💛':'오늘 밤, 진짜로 만나 💛'),()=>{enterVillage({x:TREE.x,y:TREE.base+60});missionEvent('eve');setTimeout(partyGo,900);},{capDelay:1200});};
+    else playCut('evetram',tramCap(),tramEnd,{capDelay:1200});};
   modal([h('h2',{style:{textAlign:'center'},text:EVE_ST[st][0]+' 대기 중'}),h('div',{class:'small',style:{textAlign:'center'},text:'모두 '+EVE_ST[st][1]+'에 모이면 시작해!'}),box]);clearInterval(S._eveI);S._eveI=setInterval(draw,1000);draw();}
-function treeLighting(){playCut('treelight','3… 2… 1…\n점등! ✨',()=>playCut('evetram','다 같이 출발! 🚋\n'+(todayKey()==='1218'?'내일 12.19, 진짜로 만나 💛':'오늘 밤, 진짜로 만나 💛'),()=>{enterVillage({x:TREE.x,y:TREE.base+60});missionEvent('eve');setTimeout(partyGo,900);},{capDelay:1200}),{capDelay:600});}
+function treeLighting(){playCut('treelight','3… 2… 1…\n점등! ✨',()=>playCut('evetram',tramCap(),tramEnd,{capDelay:1200}),{capDelay:600});}
 
 // ================= GENERIC INTERIOR =================
 function simpleRoom(o){stopLoop();clearPeers();S.scene=o.kind;S.arg=null;
