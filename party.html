@@ -227,7 +227,7 @@ const STEPS=[
  {t:'22:25',ic:'🎬',name:'영화 보기',sub:'🍿 이불 덮고 팝콘 들고 · 밤새 수다는 덤 🌙'}];
 const INFO={
  bingo:['4×4 주제 빙고',['주제에 맞는 단어로 내 폰 빙고판 16칸 채우기','한 명씩 돌아가며 단어 외치기','내 판에 있으면 직접 눌러서 ✕','먼저 목표 줄 수 채우는 사람 승리! (1·2·3등 차등 점수)','첫 판 주제는 「5시의 소녀들」']],
- song:['노래 맞히기',['로봇이 감정 1도 없이 가사를 읽어줘 🤖','알겠으면 폰 버저 꾹!','제일 빨리 누른 사람이 노래 제목 외치기','맞히면 +10점, 틀리면 다음 사람에게']],
+ song:['노래 맞히기',['로봇이 노래 제목을 거꾸로 읽어줘 🤖🔄','알겠으면 폰 버저 꾹!','제일 빨리 누른 사람이 진짜 제목 외치기','맞히면 +10점! 뒤로 갈수록 어려워져 🔥']],
  pick:['이 중 누구?',['화면에 질문이 떠','폰에서 딱 한 명 지목하기 (나는 못 골라)','다 제출하면 두구두구 결과 공개','제일 많이 지목된 사람 +10점']],
  chosung:['초성 물건 찾기',['초성이 뜨고 30초 카운트다운 시작','그 초성인 물건 아무거나 들고 오기','들고 왔으면 내 폰에서 「🙋 가져왔어!」','먼저 누른 순서대로 1등 30 · 2등 20 · 3등 10점 (4등부터 0점)']],
  free:['현장 게임',['투표로 뽑힌 게임을 현장에서 진행','점수는 진행자가 직접 줘요']],
@@ -250,7 +250,7 @@ function agendaList(cur){const l=h('div',{class:'ag-list'});STEPS.forEach((st,i)
 const CHOSUNG=[['컵 · 키 · 칼 · 콩','ㅋ'],['빗 · 볼 · 병 · 빵','ㅂ'],['책 · 초 · 차','ㅊ'],['펜 · 폰 · 팩','ㅍ'],['옷 · 약 · 알','ㅇ'],['귤 · 공 · 김','ㄱ'],['물 · 문 · 무','ㅁ'],['가방 · 가발 · 김밥','ㄱㅂ'],['바지 · 반지 · 봉지','ㅂㅈ'],['수건 · 시계 · 사과','ㅅㄱ'],['지갑 · 장갑','ㅈㄱ'],['카드 · 코드','ㅋㄷ'],['립밤 · 리본','ㄹㅂ'],['사진 · 상자 · 수저','ㅅㅈ'],['거울 · 과일','ㄱㅇ'],['접시 · 자석','ㅈㅅ'],['휴지 · 한지','ㅎㅈ']];
 const CS_NAME={'ㄱ':'기역','ㄲ':'쌍기역','ㄴ':'니은','ㄷ':'디귿','ㄹ':'리을','ㅁ':'미음','ㅂ':'비읍','ㅅ':'시옷','ㅇ':'이응','ㅈ':'지읒','ㅊ':'치읓','ㅋ':'키읔','ㅌ':'티읕','ㅍ':'피읖','ㅎ':'히읗'};
 const WHEEL_DEF=['🎬 2차 영화 선택권','💸 엔빵에서 1만원 빼주기','😈 벌칙자 + 벌칙 고르기','🧽 뒷정리·설거지 면제','🍰 케이크 제일 큰 조각','📍 다음 모임 메뉴·장소 결정권','🔄 한 번 더!'];
-const SONGS_DEF=[['빌려온 고양이','ILLIT'],['해야','IVE'],['아파트','ROSÉ & Bruno Mars'],['투 배드','G-DRAGON'],['오늘만 아이 러브 유','BOYNEXTDOOR'],['고민중독','QWER'],['한 페이지가 될 수 있게','DAY6'],['슈퍼노바','aespa'],['뛰어','BLACKPINK'],['아이 두 미','KiiiKiii']].map(([a,b])=>({l:a.split('').reverse().join(''),a:a+' — '+b}));
+const SONGS_DEF=[['아파트','APT. — ROSÉ & Bruno Mars'],['갑자기','갑자기 — 아이오아이'],['슈퍼노바','Supernova — aespa'],['메리고라운드','메리고라운드 — 프로젝트7'],['고민중독','고민중독 — QWER'],['싸이코','싸이코 — 프로젝트7'],['홈 스위트 홈','HOME SWEET HOME — G-DRAGON'],['블루 밸런타인','Blue Valentine — NMIXX'],['오늘만 아이 러브 유','오늘만 I LOVE YOU — BOYNEXTDOOR'],['첫 만남은 계획대로 되지 않아','첫 만남은 계획대로 되지 않아 — TWS']].map(([t,a])=>({l:t.split('').reverse().join(''),a}));
 const PICK_DEF=['이 중 친구가 수배 당하면 바로 신고할 것 같은 사람은?','사이비가 말 걸면 1시간 동안 들어줄 것 같은 사람은?','옷 환불할 때 같이 가고 싶은 사람은?','3일 동안 약속 없으면 절대 안 씻을 것 같은 사람은?','좀비 사태 터지면 제일 먼저 물릴 것 같은 사람은?','무인도에 딱 한 명 데려갈 수 있다면?','길에서 연예인 보면 바로 사진 찍자고 할 것 같은 사람은?','로또 1등 되면 다음 날 바로 퇴사할 것 같은 사람은?','술자리에서 제일 먼저 "한 잔만 더"를 외칠 것 같은 사람은?','10년 뒤에도 지금이랑 똑같을 것 같은 사람은?'];
 let H_local={tick:null};
 function hostRender(){const s=S();app.innerHTML='';const si=s.step||0;const st=STEPS[si]||STEPS[0];
@@ -274,11 +274,8 @@ function hostRender(){const s=S();app.innerHTML='';const si=s.step||0;const st=S
   ctrl.prepend(nav);if(ctrl.children.length>1)nav.after(h('span',{class:'sp'}));
   const full=!s.intro&&(s.ph==='agenda'||!s.ph||s.ph==='lobby');app.appendChild(h('div',{class:'H'+(full?' full':'')},top,stage,full?null:side,ctrl));}
 const HG={
- song(st,ct,s){const g=s.song||{};const custom=lsG('pp_songs',null);const qs=(custom&&custom.length)?custom:SONGS_DEF;const q=qs[g.qi||0]||null;
-   st.appendChild(h('h2',{class:'stage-h',text:(custom&&custom.length)?'🎤 로봇이 읽는 가사, 무슨 노래?':'🎤 로봇이 거꾸로 읽는 노래 제목!'}));
-   if(g.edit){const ta=h('textarea',{class:'qbox',style:{minHeight:'240px'},placeholder:'한 줄에 한 문제\n가사 | 정답(노래 제목 - 가수)\n\n저장하면 순서가 랜덤으로 섞여!\n(비워서 저장하면 기본 문제로 돌아가)'});ta.value=(custom||[]).map(x=>x.l+(x.a?' | '+x.a:'')).join('\n');
-     st.appendChild(h('p',{class:'muted',style:{fontSize:'13px',margin:'0 0 6px'},text:'이 노트북에만 저장돼'}));st.appendChild(ta);
-     ct.appendChild(h('button',{class:'btn g',onclick:()=>{const arr=ta.value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [l,a]=x.split('|');return {l:(l||'').trim(),a:(a||'').trim()};}).filter(x=>x.l);lsS('pp_songs',arr.length?shuffle(arr):null);upd({song:{qi:0,rid:Date.now(),x:[],rev:false,edit:false}});},text:'🔀 섞어서 저장'}));return;}
+ song(st,ct,s){const g=s.song||{};const qs=SONGS_DEF;const q=qs[g.qi||0]||null;
+   st.appendChild(h('h2',{class:'stage-h',text:'🎤 로봇이 거꾸로 읽는 노래 제목!'}));
    st.appendChild(h('div',{style:{textAlign:'center',fontSize:'15px'},class:'muted',text:'문제 '+((g.qi||0)+1)+' / '+qs.length}));
    st.appendChild(h('div',{style:{textAlign:'center',fontSize:'80px',margin:'4px 0'},text:'🤖🔊'}));
    if(q&&g.shown)st.appendChild(h('div',{style:{textAlign:'center',fontSize:'40px',fontWeight:'700',letterSpacing:'.1em'},text:q.l}));
@@ -292,7 +289,7 @@ const HG={
    ct.appendChild(h('button',{class:'btn',disabled:!first||g.rev,onclick:async()=>{ding();await upd({scores:addScores({[first[0]]:10}),song:Object.assign({},S().song,{rev:true})});},text:'⭕ 정답 +10'}));
    ct.appendChild(h('button',{class:'btn',disabled:!first||g.rev,onclick:()=>upd({song:Object.assign({},g,{x:xs.concat([first[0]])})}),text:'❌ 땡'}));
    ct.appendChild(h('button',{class:'btn',onclick:()=>upd({song:Object.assign({},g,{rev:true})}),text:'정답 공개'}));
-   ct.appendChild(h('button',{class:'btn',onclick:()=>upd({song:Object.assign({},g,{edit:true})}),text:'✏️'}));
+   
    ct.appendChild(h('button',{class:'btn g',disabled:(g.qi||0)>=qs.length-1,onclick:()=>upd({song:{qi:(g.qi||0)+1,rid:Date.now(),x:[],rev:false}}),text:'다음 문제 →'}));},
  chosung(st,ct,s){const g=s.cs||{};const xs=g.x||[];st.appendChild(h('h2',{class:'stage-h',text:'🔤 이 초성, 아무 물건이나 들고 와!'}));
    if(!g.q){st.appendChild(h('div',{class:'hint',style:{fontSize:'20px',marginTop:'40px'},text:'「다음 초성」을 누르면 30초 시작!'}));}
