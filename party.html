@@ -108,7 +108,7 @@ canvas.full{width:100%;height:100%;display:block}
 <div id="app"></div>
 <script>
 const CFG={apiKey:"AIzaSyCLkk2TqOXENF7Yi3NlG6EXvHT3tqup6IU",authDomain:"project-village-73e89.firebaseapp.com",projectId:"project-village-73e89",storageBucket:"project-village-73e89.firebasestorage.app",messagingSenderId:"807631207425",appId:"1:807631207425:web:3a5cabd442c6698d105400"};
-const Q=new URLSearchParams(location.search);const HOST=Q.has('host');const DEMO=Q.has('demo');
+const Q=new URLSearchParams(location.search);const HOST=Q.has('host');const DEMO=Q.has('demo');const TEST=Q.has('test')&&!DEMO;
 const NAMES=['수딘','현디','여딘','밍디','응비','채채'];
 const COLORS={'수딘':'#F2A7C3','현디':'#9AD0F5','여딘':'#FFD45E','밍디':'#B7E07A','응비':'#FF9C8A','채채':'#C9B3F5'};
 const app=document.getElementById('app');
@@ -136,21 +136,25 @@ async function initLocal(){const nm=Q.get('p')||(HOST?'현디':'수딘');Store.m
   Store.mine=()=>Store.players[Store.me.uid]||{};
   Store.resetAll=async()=>{Store.roster.forEach(r=>localStorage.removeItem('pp_p_'+r.uid));read();emitP();bc.postMessage({k:'r'});};
   if(!HOST)Store.setMine({});}
-async function initFB(){firebase.initializeApp(CFG);const db=firebase.firestore();try{db.settings({experimentalForceLongPolling:true,merge:true});}catch(e){}
-  const auth=firebase.auth();const u=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x);});});
+async function initFB(){const fa=TEST?firebase.initializeApp(CFG,'ptest'):firebase.initializeApp(CFG);const db=fa.firestore();try{db.settings({experimentalForceLongPolling:true,merge:true});}catch(e){}
+  const auth=fa.auth();let u=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x);});});
+  const SP=TEST?'v6_meta/ptest_state':'v6_meta/party',PP=uid=>(TEST?'v6_meta/ptest_':'v6_meta/party_')+uid;
+  if(TEST){if(!u){try{u=(await auth.signInAnonymously()).user;}catch(e){alert('테스트 접속 실패: '+(e.code||e));return false;}}
+    Store.roster=NAMES.map(n=>({uid:'t_'+n,name:n}));const nm=NAMES.includes(Q.get('p'))?Q.get('p'):'현디';Store.me={uid:'t_'+nm,name:nm};Store.mani={};const cyc=['수딘','채채','밍디','현디','응비','여딘'];cyc.forEach((n,i)=>{Store.mani['t_'+n]='t_'+cyc[(i+1)%6];});}
+  else{
   if(!u||u.isAnonymous){return false;}
   const ps=await db.collection('v6_profiles').get();ps.forEach(d=>{try{const o=JSON.parse(d.data().j);if(o&&o.name&&NAMES.includes(o.name))Store.roster.push({uid:d.id,name:o.name});}catch(e){}});
   Store.roster.sort((a,b)=>NAMES.indexOf(a.name)-NAMES.indexOf(b.name));
   if(HOST){Store.mani={};try{const m=await db.doc('v6_meta/manitto').get();if(m.exists){const d=m.data();const o=d.j?JSON.parse(d.j):d;Object.assign(Store.mani,o.pairs||{});}}catch(e){}
     if(!Object.keys(Store.mani).length)ps.forEach(d=>{try{const o=JSON.parse(d.data().j);if(o.mani)Store.mani[d.id]=o.mani;}catch(e){}});}
-  const mine=Store.roster.find(r=>r.uid===u.uid);Store.me={uid:u.uid,name:mine?mine.name:'주민'};
-  const sref=db.doc('v6_meta/party');
+  const mine=Store.roster.find(r=>r.uid===u.uid);Store.me={uid:u.uid,name:mine?mine.name:'주민'};}
+  const sref=db.doc(SP);
   sref.onSnapshot(s=>{if(s.exists){try{Store.state=JSON.parse(s.data().j);}catch(e){}}emitS();});
-  Store.roster.forEach(r=>db.doc('v6_meta/party_'+r.uid).onSnapshot(s=>{if(s.exists){try{const d=JSON.parse(s.data().j);const bz=s.data().bz;d.bz=bz&&bz.toMillis?bz.toMillis():(d.bz||0);Store.players[r.uid]=d;}catch(e){}}else delete Store.players[r.uid];emitP();}));
+  Store.roster.forEach(r=>db.doc(PP(r.uid)).onSnapshot(s=>{if(s.exists){try{const d=JSON.parse(s.data().j);const bz=s.data().bz;d.bz=bz&&bz.toMillis?bz.toMillis():(d.bz||0);Store.players[r.uid]=d;}catch(e){}}else delete Store.players[r.uid];emitP();}));
   Store.setState=async s=>{s.t=Date.now();Store.state=s;emitS();await sref.set({j:JSON.stringify(s),ts:Date.now()});};
-  Store.setMine=async patch=>{const cur=Object.assign({},Store.players[Store.me.uid]||{});delete cur.bz;const nx=Object.assign(cur,patch,{n:Store.me.name,on:Date.now()});const doc={j:JSON.stringify(nx),ts:Date.now()};if(patch.buzz)doc.bz=firebase.firestore.FieldValue.serverTimestamp();Store.players[Store.me.uid]=Object.assign({},nx,{bz:Date.now()});emitP();await db.doc('v6_meta/party_'+Store.me.uid).set(doc,{merge:true});};
+  Store.setMine=async patch=>{const cur=Object.assign({},Store.players[Store.me.uid]||{});delete cur.bz;const nx=Object.assign(cur,patch,{n:Store.me.name,on:Date.now()});const doc={j:JSON.stringify(nx),ts:Date.now()};if(patch.buzz)doc.bz=firebase.firestore.FieldValue.serverTimestamp();Store.players[Store.me.uid]=Object.assign({},nx,{bz:Date.now()});emitP();await db.doc(PP(Store.me.uid)).set(doc,{merge:true});};
   Store.mine=()=>Store.players[Store.me.uid]||{};
-  Store.resetAll=async()=>{await Promise.all(Store.roster.map(r=>db.doc('v6_meta/party_'+r.uid).set({j:JSON.stringify({n:r.name}),ts:Date.now()})));};
+  Store.resetAll=async()=>{await Promise.all(Store.roster.map(r=>db.doc(PP(r.uid)).set({j:JSON.stringify({n:r.name}),ts:Date.now()})));};
   if(!HOST)Store.setMine({});setInterval(()=>{if(!HOST)Store.setMine({});},45000);return true;}
 
 // ============ shared helpers ============
@@ -170,7 +174,7 @@ const GAMES=[['bingo','🔢','5×5 주제 빙고','폰에 빙고판'],['song','�
 let H_local={tick:null};
 function hostRender(){const s=S();app.innerHTML='';
   const top=h('div',{class:'H-top'},h('h1',{class:'title',text:'🎄 5시의 소녀들 파티 게임'}),h('span',{class:'sp'}),
-    h('span',{class:'pill',text:'접속 '+Store.roster.filter(r=>online(r.uid)).length+' / '+Store.roster.length}),DEMO?h('span',{class:'pill',text:'데모'}):null);
+    h('span',{class:'pill',text:'접속 '+Store.roster.filter(r=>online(r.uid)).length+' / '+Store.roster.length}),DEMO?h('span',{class:'pill',text:'데모'}):TEST?h('span',{class:'pill',style:{background:'#FFD45E'},text:'🧪 테스트'}):null);
   const stage=h('div',{class:'H-stage card'});const side=h('div',{class:'H-side card'});const ctrl=h('div',{class:'H-ctrl'});
   // scoreboard
   const max=Math.max(1,...Store.roster.map(r=>scoreOf(r.uid)));
@@ -318,7 +322,7 @@ function drawLadder(cv,g,rs){const dpr=devicePixelRatio||1;const W=cv.clientWidt
 // ============ PLAYER ============
 let P_local={grid:null,rank:[],rid:null};
 function playerRender(){const s=S();const me=Store.mine();app.innerHTML='';
-  const top=h('div',{class:'P-top card'},h('span',{class:'dot',style:{background:COLORS[Store.me.name]}}),h('b',{text:Store.me.name}),h('span',{class:'sp'}),h('span',{class:'sc',text:scoreOf(Store.me.uid)+'점'}));
+  const top=h('div',{class:'P-top card'},h('span',{class:'dot',style:{background:COLORS[Store.me.name]}}),h('b',{text:Store.me.name}),TEST?h('span',{class:'pill',style:{background:'#FFD45E'},text:'🧪 테스트'}):null,h('span',{class:'sp'}),h('span',{class:'sc',text:scoreOf(Store.me.uid)+'점'}));
   const body=h('div',{class:'P-body card'});(PG[s.ph]||PG.wait)(body,s,me);app.appendChild(h('div',{class:'P'},top,body));}
 const PG={
  wait(b,s){const map={lobby:['🙋','접속 완료!','곧 시작해. 큰 화면을 봐줘 👀'],menu:['🎮','다음 게임 고르는 중…','큰 화면을 봐줘 👀'],final:['🥁','최종 순위 발표 중','두구두구두구…'],wheel:['🎡','돌림판 도는 중','과연 보상은?'],ladder:['🪜','사다리 타는 중','내 선물은 몇 번?']};const m=map[s.ph]||map.menu;
