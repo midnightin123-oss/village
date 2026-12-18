@@ -1656,7 +1656,7 @@ function enterVillage(spawn,after){if(TR.mode==='ride'){TR.mode='loop';TR.hold=f
   const th=TREE.w*1.498;const tw=h('div',{class:'spr',style:{left:TREE.x+'px',top:TREE.base+'px',width:TREE.w+'px',height:th+'px',zIndex:String(TREE.base)}});
   tw.appendChild(h('img',{src:IMG('p_bigtree'),alt:'빌리지 트리',style:{width:'100%',display:'block'}}));
   treeWrap=tw;
-  const lit=sea==='party'||(todayKey()==='1218'&&S.me&&S.me.eveLit);
+  const lit=(sea==='party'&&S.me&&(S.me.litP||S.me.pgo))||(todayKey()==='1218'&&S.me&&S.me.eveLit);
   if(lit){world.appendChild(h('div',{class:'tree-halo',style:{left:TREE.x+'px',top:(TREE.base-th*.5)+'px',width:(TREE.w*2.1)+'px',height:(th*1.5)+'px',zIndex:'99985'}}));const lw=h('div',{class:'spr',style:{left:TREE.x+'px',top:TREE.base+'px',width:TREE.w+'px',height:th+'px',zIndex:'99992'}});world.appendChild(lw);
     for(let r=0;r<7;r++){const y=14+r*10.5,half=(y-6)/76*44;const n=5+r*2;for(let k=0;k<n;k++){const t=(k+.5)/n;const sw=Math.sin(t*Math.PI);lw.appendChild(h('div',{class:'tbulb',style:{left:(50+(t*2-1)*half)+'%',top:(y+sw*3)+'%',background:['#FFD45E','#FF6B6B','#7FD3FF','#9BE07A','#FFFFFF'][(k+r)%5],animationDelay:((k*.17+r*.29)%1.4)+'s'}}));}}
     lw.appendChild(h('img',{class:'tstar',src:IMG('o_star'),alt:'트리 꼭대기 별',style:{position:'absolute',left:'50%',top:'-15%',width:'34%'}}));
@@ -1882,7 +1882,7 @@ function eveCount(st){const r=residents();const ready=r.filter(([u,p])=>((u===my
 async function eveWait(st){if((S.me[EVK()]||0)<st){S._eveT=Date.now();await saveMe({[EVK()]:st,eveTs:Date.now()});}const box=h('div');let t0=Date.now();
   const draw=()=>{if(!box.isConnected){clearInterval(S._eveI);return;}const [n,all,r]=eveCount(st);box.replaceChildren(h('div',{class:'eve-list'},r.map(([u,p])=>{const ok=((u===myId()?S.me:p)[EVK()]||0)>=st||(isTest()&&String(u).startsWith('tf')&&Date.now()-(S._eveT||0)>4500);return h('div',{class:'eve-it'+(ok?' on':'')},h('b',{text:(p.name||'소녀')}),h('span',{text:ok?'✅ 왔어':'⏳ 오는 중'}));})),h('div',{class:'small',style:{textAlign:'center',marginTop:'8px'},text:n+' / '+all+' 모임'}),
       Date.now()-t0>(eveP()?90000:600000)&&n<all?h('button',{class:'btn-c',style:{width:'100%',marginTop:'8px',padding:'8px',fontSize:'12px'},onclick:()=>go(),text:'모인 사람끼리 먼저 시작하기'}):'');if(n>=all)go();};
-  const go=()=>{clearInterval(S._eveI);closeModal();if(st===1&&!S.me.eveLit)saveMe({eveLit:1});if(st===1)playCut('treelight','3… 2… 1…\n점등! ✨',()=>{enterVillage({x:TREE.x,y:TREE.base+60});setTimeout(()=>toast('🚋 이제 다 같이 트램 정류장으로 모이자!'),600);},{capDelay:600});
+  const go=()=>{clearInterval(S._eveI);closeModal();if(st===1&&eveP()&&!S.me.litP){S.me.litP=1;saveMe({litP:1});}else if(st===1&&!S.me.eveLit)saveMe({eveLit:1});if(st===1)playCut('treelight','3… 2… 1…\n점등! ✨',()=>{enterVillage({x:TREE.x,y:TREE.base+60});setTimeout(()=>toast('🚋 이제 다 같이 트램 정류장으로 모이자!'),600);},{capDelay:600});
     else playCut('evetram',tramCap(),tramEnd,{capDelay:1200});};
   modal([h('h2',{style:{textAlign:'center'},text:EVE_ST[st][0]+' 대기 중'}),h('div',{class:'small',style:{textAlign:'center'},text:'모두 '+EVE_ST[st][1]+'에 모이면 시작해!'}),box]);clearInterval(S._eveI);S._eveI=setInterval(draw,1000);draw();}
 function treeLighting(){playCut('treelight','3… 2… 1…\n점등! ✨',()=>playCut('evetram',tramCap(),tramEnd,{capDelay:1200}),{capDelay:600});}
@@ -3543,7 +3543,7 @@ boot();
 })();
 
 </script>
-<script>window.PV_BUILD='1797615312';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
+<script>window.PV_BUILD='1797615350';(function(){var busy=false;function go(b){try{if(sessionStorage.getItem('pv_rl_'+b))return false;sessionStorage.setItem('pv_rl_'+b,'1');}catch(e){}var u=new URL(location.href);u.searchParams.set('_v',b);location.replace(u.toString());return true;}
 function banner(b){if(document.getElementById('pvupd'))return;var d=document.createElement('button');d.id='pvupd';d.textContent='🆕 새 버전이 나왔어! 눌러서 새로고침';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:99999;background:#3E8E41;color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3)';d.onclick=function(){try{sessionStorage.removeItem('pv_rl_'+b);}catch(e){}go(b);};document.body.appendChild(d);}
 function chk(auto){if(busy)return;busy=true;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){busy=false;if(!v||!v.b||v.b===window.PV_BUILD)return;if(auto&&!document.querySelector('.veil')){if(go(v.b))return;}banner(v.b);}).catch(function(){busy=false;});}
 setTimeout(function(){chk(true);},2500);setInterval(function(){chk(false);},180000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk(true);});})();</script></body>
