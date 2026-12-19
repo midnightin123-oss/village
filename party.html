@@ -427,7 +427,7 @@ function drawWheel(cv,items,g){const dpr=devicePixelRatio||1;const W=cv.clientWi
 // ============ PLAYER ============
 const TELE_WORDS=['돼지 저금통','카우치 포테이토','브레인 프리즈','올빼미족','롤러코스터','사랑에 빠진 로봇','해적','낙하산','녹는 눈사람','개구리 왕자','달 착륙','엄지 척','비 오는 날 우산','유령의 집','팝콘','마법사','공룡','인어공주','그림의 떡','식은 죽 먹기','우물 안 개구리','하늘의 별 따기','등잔 밑이 어둡다','작심삼일','소 잃고 외양간 고친다','고래 싸움에 새우 등 터진다','꿩 먹고 알 먹고','발 없는 말이 천 리 간다','내 코가 석 자','눈이 높다','귀가 얇다','발이 넓다','손이 크다','간이 크다','금사빠','월요병','지옥철 출근길','붕어빵','산타 할아버지','첫눈']
 const TELE_SEC=90;
-function teleR(g){const P=(g.order||[]).length;return P%2?P:P-1;}
+function teleR(g){return (g.order||[]).length;}
 const teleDraw=r=>r%2===1;
 function teleE(g,b,r){const P=g.order.length;const u=g.order[((b+r)%P+P)%P];const t=(Store.players[u]||{}).tele;return t&&t.rid===g.rid&&t.e?t.e[r]:undefined;}
 function teleBy(g,b,r){const P=g.order.length;return g.order[((b+r)%P+P)%P];}
