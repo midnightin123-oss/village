@@ -364,7 +364,7 @@ const HG={
    st.appendChild(box);st.appendChild(h('div',{class:'reveal',style:{fontSize:'26px'},text:'👑 '+(g.tops||[]).map(nameOf).join(', ')+' +10점!'}));
    ct.appendChild(h('button',{class:'btn',onclick:editQ,text:'✏️ 질문 추가'}));ct.appendChild(h('button',{class:'btn g',disabled:qi>=qs.length-1,onclick:()=>upd({pick:{qi:qi+1}}),text:'다음 질문 →'}));ct.appendChild(h('span',{class:'hint',text:'그만하려면 다음 ▶'}));},
  tele(st,ct,s){const g=s.tele||{};
-   if(!g.rid){const on=Store.roster.filter(r=>online(r.uid));st.appendChild(h('div',{class:'intro'},h('div',{class:'no',text:'GAME 5'}),h('div',{class:'ic',text:'🎨'}),h('h2',{text:'릴레이 그림'}),h('p',{class:'muted',style:{fontSize:'18px'},text:'지금 접속한 소녀들끼리 스케치북 '+on.length+'권이 돌아가!'}),h('div',{class:'row',style:{justifyContent:'center',marginTop:'10px'}},on.map(r=>nameTag(r.uid))),on.length<3?h('p',{style:{color:'var(--red)',fontWeight:'700'},text:'⚠️ 3명 이상 접속해야 재밌어 (지금 '+on.length+'명)'}):null));
+   if(!g.rid){const recent=uid=>{const p=Store.players[uid];return p&&p.on&&Date.now()-p.on<3600000;};if(!H_teleX)H_teleX={};const on=Store.roster.filter(r=>recent(r.uid)&&!H_teleX[r.uid]);const off=Store.roster.filter(r=>recent(r.uid)&&H_teleX[r.uid]);st.appendChild(h('div',{class:'intro'},h('div',{class:'no',text:'GAME 5'}),h('div',{class:'ic',text:'🎨'}),h('h2',{text:'릴레이 그림'}),h('p',{class:'muted',style:{fontSize:'18px'},text:'지금 접속한 소녀들끼리 스케치북 '+on.length+'권이 돌아가!'}),h('div',{class:'row',style:{justifyContent:'center',marginTop:'10px'}},on.map(r=>h('span',{style:{cursor:'pointer'},onclick:()=>{H_teleX[r.uid]=1;hostRender();}},nameTag(r.uid))).concat(off.map(r=>h('span',{style:{cursor:'pointer',opacity:.35,textDecoration:'line-through'},onclick:()=>{delete H_teleX[r.uid];hostRender();}},nameTag(r.uid))))),h('p',{class:'muted',style:{fontSize:'13px'},text:'이름 누르면 이번 판 빼기/넣기 · 시작 전에 다들 폰 게임 화면 켜두기!'}),on.length<3?h('p',{style:{color:'var(--red)',fontWeight:'700'},text:'⚠️ 3명 이상 접속해야 재밌어 (지금 '+on.length+'명)'}):null));
      ct.appendChild(h('button',{class:'btn g',style:{fontSize:'18px'},disabled:on.length<2,onclick:()=>{ding();const order=on.map(r=>r.uid);upd({tele:{rid:Date.now(),order,r:0,stage:'play',t0:Date.now()}});},text:'✍️ 스케치북 나눠주기 (시작)'}));return;}
    const R=teleR(g),P=g.order.length;
    if(g.stage==='play'){const draw=teleDraw(g.r);st.appendChild(h('h2',{class:'stage-h',text:'📒 '+(g.r+1)+'번째 장 / 총 '+R+'장'}));
@@ -384,7 +384,7 @@ const HG={
    if(b>0)ct.appendChild(h('button',{class:'btn',onclick:()=>upd({tele:Object.assign({},g,{b:b-1,k:R})}),text:'◀ 이전 스케치북'}));
    if(b+1<P)ct.appendChild(h('button',{class:'btn g',onclick:()=>upd({tele:Object.assign({},g,{b:b+1,k:1})}),text:'📕 다음 스케치북'}));
    else if(k>=R)ct.appendChild(h('span',{class:'pill',text:'🎉 전부 공개 끝!'}));
-   ct.appendChild(h('button',{class:'btn',onclick:()=>{if(confirm('새로 한 판 더 할까?'))upd({tele:{}});},text:'🔁 한 판 더'}));},
+   ct.appendChild(h('button',{class:'btn',onclick:()=>{H_teleX=null;upd({tele:{}});},text:'🔁 한 판 더'}));},
  free(st,ct,s){const g=s.free||{};st.appendChild(h('div',{class:'intro'},h('div',{class:'no',text:'GAME 6'}),h('div',{class:'ic',text:'🎲'}),h('h2',{text:g.title||'현장 게임'}),h('p',{class:'muted',style:{fontSize:'18px'},text:'이긴 사람한테 바로 점수 주기 👇'}),
      h('div',{class:'row',style:{justifyContent:'center',marginTop:'12px'}},Store.roster.map(r=>h('button',{class:'btn',style:{background:COLORS[r.name]},onclick:()=>{ding();addScore(r.uid,10);},text:r.name+' +10'})))));
    ct.appendChild(h('button',{class:'btn',onclick:()=>{const t=prompt('게임 이름 (예: 유재석 게임 · 몸으로 말해요)',g.title||'');if(t!=null)upd({free:{title:t.trim()}});},text:'✏️ 게임 이름'}));},
@@ -436,7 +436,7 @@ function teleE(g,b,r){const P=g.order.length;const u=g.order[((b+teleSh(g,r))%P+
 function teleBy(g,b,r){const P=g.order.length;return g.order[((b+teleSh(g,r))%P+P)%P];}
 function teleDone(g,u){const t=(Store.players[u]||{}).tele;return !!(t&&t.rid===g.rid&&t.e&&t.e[g.r]!=null);}
 setInterval(()=>{document.querySelectorAll('[data-t0]').forEach(e=>{const l=Math.max(0,TELE_SEC-Math.floor((Date.now()-+e.dataset.t0)/1000));e.textContent=l>0?'⏱ '+l+'초':'⏰ 시간 끝! 마무리해줘';});},500);
-let H_tele=null;
+let H_tele=null,H_teleX=null;
 function teleCanvas(T){const cv=T.cv,x=cv.getContext('2d');const bg=()=>{x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);};
   const line=s=>{x.strokeStyle=s.c;x.lineWidth=s.w;x.lineCap='round';x.lineJoin='round';x.beginPath();const p=s.p;x.moveTo(p[0][0],p[0][1]);if(p.length===1)x.lineTo(p[0][0]+.1,p[0][1]);for(let k=1;k<p.length;k++)x.lineTo(p[k][0],p[k][1]);x.stroke();};
   T.redraw=()=>{bg();T.strokes.forEach(line);};bg();let cur=null;
