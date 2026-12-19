@@ -427,10 +427,13 @@ function drawWheel(cv,items,g){const dpr=devicePixelRatio||1;const W=cv.clientWi
 // ============ PLAYER ============
 const TELE_WORDS=['돼지 저금통','카우치 포테이토','브레인 프리즈','올빼미족','롤러코스터','사랑에 빠진 로봇','해적','낙하산','녹는 눈사람','개구리 왕자','달 착륙','엄지 척','비 오는 날 우산','유령의 집','팝콘','마법사','공룡','인어공주','그림의 떡','식은 죽 먹기','우물 안 개구리','하늘의 별 따기','등잔 밑이 어둡다','작심삼일','소 잃고 외양간 고친다','고래 싸움에 새우 등 터진다','꿩 먹고 알 먹고','발 없는 말이 천 리 간다','내 코가 석 자','눈이 높다','귀가 얇다','발이 넓다','손이 크다','간이 크다','금사빠','월요병','지옥철 출근길','붕어빵','산타 할아버지','첫눈']
 const TELE_SEC=90;
-function teleR(g){return (g.order||[]).length;}
+// 짝수 인원: 주인이 문제 쓰고 자기가 첫 그림까지 → 나머지가 번갈아 → 마지막은 항상 글자 (진짜 텔레스트레이션 룰)
+function teleR(g){const P=(g.order||[]).length;return P%2?P:P+1;}
+function teleSh(g,r){const P=g.order.length;return P%2?r:(r>0?r-1:0);}
+function teleBook(g,i,r){const P=g.order.length;return ((i-teleSh(g,r))%P+P)%P;}
 const teleDraw=r=>r%2===1;
-function teleE(g,b,r){const P=g.order.length;const u=g.order[((b+r)%P+P)%P];const t=(Store.players[u]||{}).tele;return t&&t.rid===g.rid&&t.e?t.e[r]:undefined;}
-function teleBy(g,b,r){const P=g.order.length;return g.order[((b+r)%P+P)%P];}
+function teleE(g,b,r){const P=g.order.length;const u=g.order[((b+teleSh(g,r))%P+P)%P];const t=(Store.players[u]||{}).tele;return t&&t.rid===g.rid&&t.e?t.e[r]:undefined;}
+function teleBy(g,b,r){const P=g.order.length;return g.order[((b+teleSh(g,r))%P+P)%P];}
 function teleDone(g,u){const t=(Store.players[u]||{}).tele;return !!(t&&t.rid===g.rid&&t.e&&t.e[g.r]!=null);}
 setInterval(()=>{document.querySelectorAll('[data-t0]').forEach(e=>{const l=Math.max(0,TELE_SEC-Math.floor((Date.now()-+e.dataset.t0)/1000));e.textContent=l>0?'⏱ '+l+'초':'⏰ 시간 끝! 마무리해줘';});},500);
 let H_tele=null;
@@ -489,13 +492,13 @@ const PG={
  tele(b,s,me){const g=s.tele||{};if(!g.rid){PG.wait(b,s);return;}const i=g.order.indexOf(Store.me.uid);
    if(i<0){b.appendChild(h('div',{class:'wait',text:'🎨'}));b.appendChild(h('h2',{text:'이번 판은 구경!'}));b.appendChild(h('p',{class:'muted',text:'큰 화면 봐줘 👀'}));return;}
    if(g.stage==='reveal'){b.appendChild(h('div',{class:'wait',text:'📖'}));b.appendChild(h('h2',{text:'공개 타임!'}));b.appendChild(h('p',{class:'muted',text:'노트북에서 스케치북 넘기는 중 😂'}));return;}
-   const P=g.order.length,R=teleR(g),r=g.r,bk=((i-r)%P+P)%P,draw=teleDraw(r);const mine=()=>{const t=Store.mine().tele;return t&&t.rid===g.rid?t:{rid:g.rid,e:{}};};
+   const P=g.order.length,R=teleR(g),r=g.r,bk=teleBook(g,i,r),draw=teleDraw(r);const mine=()=>{const t=Store.mine().tele;return t&&t.rid===g.rid?t:{rid:g.rid,e:{}};};
    b.style.justifyContent='flex-start';
    b.appendChild(h('div',{style:{width:'100%',display:'flex',justifyContent:'space-between',alignItems:'center',margin:'0 0 6px'}},h('span',{class:'chip',style:{background:draw?'#FFD6CF':'#D6ECFF',fontSize:'16px'},text:draw?'🎨 그림 차례':'✍️ 글자 차례'}),h('span',{class:'muted',style:{fontSize:'13px'},text:'📕 '+nameOf(g.order[bk])+'의 스케치북 · '+(r+1)+'/'+R+'장'})));
    if(mine().e[r]!=null){b.appendChild(h('div',{class:'wait',text:'✅'}));b.appendChild(h('h2',{text:'넘겼어!'}));const left=g.order.filter(u=>!teleDone(g,u)).map(nameOf);b.appendChild(h('p',{class:'muted',text:left.length?'기다리는 중… '+left.join(', '):'다음 장으로 넘어가는 중!'}));return;}
    const prev=r>0?teleE(g,bk,r-1):null;const prevBy=r>0?nameOf(teleBy(g,bk,r-1)):'';
    const send=v=>{const t=mine();const e=Object.assign({},t.e,{[r]:v});Store.setMine({tele:{rid:g.rid,e}});};
-   if(draw){b.appendChild(h('div',{class:'tl-prompt'},h('small',{text:'✍️ 앞장 '+prevBy+'의 글자 · 이걸 그려줘!'}),h('b',{text:prev||'(빈칸… 아무거나 그려! 😅)'})));
+   if(draw){b.appendChild(h('div',{class:'tl-prompt'},h('small',{text:teleBy(g,bk,r-1)===Store.me.uid?'✍️ 내가 낸 문제 · 첫 그림은 내가 직접!':'✍️ 앞장 '+prevBy+'의 글자 · 이걸 그려줘!'}),h('b',{text:prev||'(빈칸… 아무거나 그려! 😅)'})));
      const key=g.rid+':'+r;if(!P_local.tl||P_local.tl.key!==key){const cv=document.createElement('canvas');cv.width=400;cv.height=400;cv.className='tl-cv';P_local.tl={key,cv,strokes:[],c:'#222',w:6};teleCanvas(P_local.tl);}
      const T=P_local.tl;b.appendChild(h('div',{style:{textAlign:'right',fontSize:'13px',fontWeight:'700',width:'100%'},'data-t0':g.t0,text:'⏱'}));b.appendChild(T.cv);
      const tools=h('div',{class:'tl-tools'});const rd=()=>{tools.replaceChildren(...['#222','#D9483B','#F28C28','#F2C200','#3E8E41','#3E7BD9','#8E5BD6','#8B5A2B'].map(c=>h('button',{class:T.c===c&&T.w<20?'on':'',style:{background:c},onclick:()=>{T.c=c;if(T.w>=20)T.w=6;rd();}})),h('button',{class:T.w===3?'on':'',onclick:()=>{T.w=3;if(T.c==='#fff')T.c='#222';rd();},text:'•'}),h('button',{class:T.w===6?'on':'',onclick:()=>{T.w=6;if(T.c==='#fff')T.c='#222';rd();},text:'●'}),h('button',{class:T.c==='#fff'?'on':'',onclick:()=>{T.c='#fff';T.w=24;rd();},text:'🧽'}),h('button',{onclick:()=>{T.strokes.pop();T.redraw();},text:'↩️'}),h('button',{onclick:()=>{if(confirm('다 지울까?')){T.strokes=[];T.redraw();}},text:'🗑️'}));};rd();b.appendChild(tools);
