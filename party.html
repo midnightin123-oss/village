@@ -238,7 +238,7 @@ const STEPS=[
  {sub:1,ic:'🎡',name:'1위의 돌려돌려돌림판',game:'wheel'},
  {t:'22:25',ic:'🎬',name:'영화 보기',sub:'🍿 이불 덮고 팝콘 들고 · 밤새 수다는 덤 🌙'}];
 const INFO={
- tele:['릴레이 그림',['내 폰에만 비밀 제시어가 떠! 그림으로 그리기 🎨','다 그리면 그림이 옆 사람 폰으로 자동 슝~','그림 보고 뭔지 맞혀서 적기 → 또 옆으로 → 그 답을 보고 다시 그리기','한 바퀴 돌면 큰 화면에서 스케치북 하나씩 공개! 😂']],
+ tele:['릴레이 그림',['1장: 각자 내 스케치북에 문제를 글자로 쓰기 ✍️','다음 사람은 그 글자만 보고 그림 🎨 → 그다음 사람은 그림만 보고 글자 ✍️','바로 앞장만 보여! 그 전 장은 절대 못 봄 🙈','한 바퀴 돌면 노트북에서 스케치북 한 장씩 넘기며 공개 😂']],
  bingo:['4×4 주제 빙고',['주제에 맞는 단어로 내 폰 빙고판 16칸 채우기','한 명씩 돌아가며 단어 외치기','내 판에 있으면 직접 눌러서 ✕','먼저 목표 줄 수 채우는 사람 승리! (1·2·3등 차등 점수)','첫 판 주제는 「5시의 소녀들」']],
  song:['노래 맞히기',['로봇이 노래 제목을 거꾸로, 천천히 읽어줘 🤖🔄','알겠으면 폰에 진짜 제목 입력! (띄어쓰기 무시)','틀리면 땡! 다시 도전 가능','먼저 맞힌 순서로 🥇+10 🥈+5 🥉+3 · 뒤로 갈수록 어려워져 🔥']],
  pick:['이 중 누구?',['화면에 질문이 떠','폰에서 딱 한 명 지목하기 (나는 못 골라)','다 제출하면 두구두구 결과 공개','제일 많이 지목된 사람 +10점']],
@@ -363,25 +363,27 @@ const HG={
    st.appendChild(box);st.appendChild(h('div',{class:'reveal',style:{fontSize:'26px'},text:'👑 '+(g.tops||[]).map(nameOf).join(', ')+' +10점!'}));
    ct.appendChild(h('button',{class:'btn',onclick:editQ,text:'✏️ 질문 추가'}));ct.appendChild(h('button',{class:'btn g',disabled:qi>=qs.length-1,onclick:()=>upd({pick:{qi:qi+1}}),text:'다음 질문 →'}));ct.appendChild(h('span',{class:'hint',text:'그만하려면 다음 ▶'}));},
  tele(st,ct,s){const g=s.tele||{};
-   if(!g.rid){const on=Store.roster.filter(r=>online(r.uid));st.appendChild(h('div',{class:'intro'},h('div',{class:'no',text:'GAME 5'}),h('div',{class:'ic',text:'🎨'}),h('h2',{text:'릴레이 그림'}),h('p',{class:'muted',style:{fontSize:'18px'},text:'지금 접속한 소녀들끼리 한 바퀴 돌아!'}),h('div',{class:'row',style:{justifyContent:'center',marginTop:'10px'}},on.map(r=>nameTag(r.uid))),on.length<3?h('p',{style:{color:'var(--red)',fontWeight:'700'},text:'⚠️ 3명 이상 접속해야 재밌어 (지금 '+on.length+'명)'}):null));
-     ct.appendChild(h('button',{class:'btn g',style:{fontSize:'18px'},disabled:on.length<2,onclick:()=>{ding();const order=on.map(r=>r.uid);upd({tele:{rid:Date.now(),order,words:shuffle(TELE_WORDS).slice(0,order.length),r:0,stage:'play',t0:Date.now()}});},text:'🎨 폰으로 제시어 보내기'}));return;}
+   if(!g.rid){const on=Store.roster.filter(r=>online(r.uid));st.appendChild(h('div',{class:'intro'},h('div',{class:'no',text:'GAME 5'}),h('div',{class:'ic',text:'🎨'}),h('h2',{text:'릴레이 그림'}),h('p',{class:'muted',style:{fontSize:'18px'},text:'지금 접속한 소녀들끼리 스케치북 '+on.length+'권이 돌아가!'}),h('div',{class:'row',style:{justifyContent:'center',marginTop:'10px'}},on.map(r=>nameTag(r.uid))),on.length<3?h('p',{style:{color:'var(--red)',fontWeight:'700'},text:'⚠️ 3명 이상 접속해야 재밌어 (지금 '+on.length+'명)'}):null));
+     ct.appendChild(h('button',{class:'btn g',style:{fontSize:'18px'},disabled:on.length<2,onclick:()=>{ding();const order=on.map(r=>r.uid);upd({tele:{rid:Date.now(),order,r:0,stage:'play',t0:Date.now()}});},text:'✍️ 스케치북 나눠주기 (시작)'}));return;}
    const R=teleR(g),P=g.order.length;
-   if(g.stage==='play'){const draw=g.r%2===0;st.appendChild(h('h2',{class:'stage-h',text:'🎨 릴레이 그림 · '+(g.r+1)+' / '+R+' 라운드'}));
-     st.appendChild(h('div',{class:'big',style:{fontSize:'64px'},text:draw?'✏️ 그리는 중…':'🤔 맞히는 중…'}));
+   if(g.stage==='play'){const draw=teleDraw(g.r);st.appendChild(h('h2',{class:'stage-h',text:'📒 '+(g.r+1)+'번째 장 / 총 '+R+'장'}));
+     st.appendChild(h('div',{class:'big',style:{fontSize:'64px'},text:g.r===0?'✍️ 문제 내는 중…':draw?'🎨 그림 차례!':'✍️ 글자 차례!'}));
      if(draw)st.appendChild(h('div',{style:{textAlign:'center',fontSize:'28px',fontWeight:'700'},'data-t0':g.t0,text:'⏱'}));
      st.appendChild(h('div',{class:'row',style:{justifyContent:'center',marginTop:'16px',gap:'10px'}},g.order.map(u=>{const d=teleDone(g,u);return h('span',{class:'chip',style:{background:d?COLORS[nameOf(u)]:'#eee',opacity:d?1:.55,fontSize:'20px'}},(d?'✅ ':'⏳ ')+nameOf(u));})));
-     const all=g.order.every(u=>teleDone(g,u));const adv=()=>{const c=S().tele;if(!c||c.rid!==g.rid||c.r!==g.r)return;if(g.r+1<R){ding();upd({tele:Object.assign({},c,{r:g.r+1,t0:Date.now()})});}else{drumroll(1.2,()=>upd({tele:Object.assign({},c,{stage:'reveal',b:0,k:0})}));}};
+     const all=g.order.every(u=>teleDone(g,u));const adv=()=>{const c=S().tele;if(!c||c.rid!==g.rid||c.r!==g.r)return;if(g.r+1<R){ding();upd({tele:Object.assign({},c,{r:g.r+1,t0:Date.now()})});}else{drumroll(1.2,()=>upd({tele:Object.assign({},c,{stage:'reveal',b:0,k:1})}));}};
      if(all&&H_tele!==g.rid+':'+g.r){H_tele=g.rid+':'+g.r;setTimeout(adv,900);}
      return;}
-   const b=g.b||0,k=g.k||0;const owner=g.order[b];
-   st.appendChild(h('h2',{class:'stage-h',text:'📕 '+nameOf(owner)+'의 스케치북 ('+(b+1)+' / '+P+')'}));
-   const cards=h('div',{class:'tl-cards'});cards.appendChild(h('div',{class:'tl-card first'},h('div',{class:'by',text:'🔒 처음 제시어'}),h('div',{class:'w',text:g.words[b]})));
-   for(let r=0;r<k;r++){const v=teleE(g,b,r);const by=nameOf(teleBy(g,b,r));const last=r===R-1;cards.appendChild(h('div',{class:'tl-card'+(last?' last':'')+(r===k-1&&H_tele!=='rv'+b+':'+k?' new':'')},r%2===0?(v?h('img',{src:v}):h('div',{class:'w',text:'(그림 없음 😅)'})):h('div',{class:'w',text:v||'(빈칸 😅)'}),h('div',{class:'by',text:(r%2===0?'🎨 ':'✍️ ')+by+(last?' · 최종!':'')})));}
+   const b=g.b||0,k=g.k||1;const owner=g.order[b];
+   st.appendChild(h('h2',{class:'stage-h',text:'📕 '+nameOf(owner)+'의 스케치북 ('+(b+1)+' / '+P+'권)'}));
+   const cards=h('div',{class:'tl-cards'});
+   for(let r=0;r<k;r++){const v=teleE(g,b,r);const by=nameOf(teleBy(g,b,r));const last=r===R-1;const dr=teleDraw(r);
+     cards.appendChild(h('div',{class:'tl-card'+(r===0?' first':'')+(last?' last':'')+(r===k-1&&H_tele!=='rv'+b+':'+k?' new':'')},h('div',{class:'by',style:{marginTop:0,marginBottom:'4px',fontWeight:'700'},text:(r+1)+'장 · '+(dr?'🎨 ':'✍️ ')+by+(r===0?' (문제)':last?' (최종!)':'')}),dr?(v?h('img',{src:v}):h('div',{class:'w',text:'(그림 없음 😅)'})):h('div',{class:'w',text:v||'(빈칸 😅)'})));}
    st.appendChild(cards);H_tele='rv'+b+':'+k;
-   if(k<R)ct.appendChild(h('button',{class:'btn y',style:{fontSize:'18px'},onclick:()=>{ding();upd({tele:Object.assign({},g,{k:k+1})});},text:'▶ 한 장 넘기기'}));
-   if(b+1<P)ct.appendChild(h('button',{class:'btn g',onclick:()=>upd({tele:Object.assign({},g,{b:b+1,k:0})}),text:'📕 다음 스케치북'}));
+   if(k<R)ct.appendChild(h('button',{class:'btn y',style:{fontSize:'18px'},onclick:()=>{ding();upd({tele:Object.assign({},g,{k:k+1})});},text:'▶ 한 장 넘기기 ('+(k+1)+'/'+R+')'}));
+   if(b>0)ct.appendChild(h('button',{class:'btn',onclick:()=>upd({tele:Object.assign({},g,{b:b-1,k:R})}),text:'◀ 이전 스케치북'}));
+   if(b+1<P)ct.appendChild(h('button',{class:'btn g',onclick:()=>upd({tele:Object.assign({},g,{b:b+1,k:1})}),text:'📕 다음 스케치북'}));
    else if(k>=R)ct.appendChild(h('span',{class:'pill',text:'🎉 전부 공개 끝!'}));
-   ct.appendChild(h('button',{class:'btn',onclick:()=>{if(confirm('새 제시어로 한 판 더 할까?'))upd({tele:{}});},text:'🔁 한 판 더'}));},
+   ct.appendChild(h('button',{class:'btn',onclick:()=>{if(confirm('새로 한 판 더 할까?'))upd({tele:{}});},text:'🔁 한 판 더'}));},
  free(st,ct,s){const g=s.free||{};st.appendChild(h('div',{class:'intro'},h('div',{class:'no',text:'GAME 6'}),h('div',{class:'ic',text:'🎲'}),h('h2',{text:g.title||'현장 게임'}),h('p',{class:'muted',style:{fontSize:'18px'},text:'이긴 사람한테 바로 점수 주기 👇'}),
      h('div',{class:'row',style:{justifyContent:'center',marginTop:'12px'}},Store.roster.map(r=>h('button',{class:'btn',style:{background:COLORS[r.name]},onclick:()=>{ding();addScore(r.uid,10);},text:r.name+' +10'})))));
    ct.appendChild(h('button',{class:'btn',onclick:()=>{const t=prompt('게임 이름 (예: 유재석 게임 · 몸으로 말해요)',g.title||'');if(t!=null)upd({free:{title:t.trim()}});},text:'✏️ 게임 이름'}));},
@@ -424,7 +426,8 @@ function drawWheel(cv,items,g){const dpr=devicePixelRatio||1;const W=cv.clientWi
 // ============ PLAYER ============
 const TELE_WORDS=['돼지 저금통','카우치 포테이토','브레인 프리즈','올빼미족','롤러코스터','사랑에 빠진 로봇','해적','낙하산','녹는 눈사람','개구리 왕자','달 착륙','엄지 척','비 오는 날 우산','유령의 집','팝콘','마법사','공룡','인어공주','그림의 떡','식은 죽 먹기','우물 안 개구리','하늘의 별 따기','등잔 밑이 어둡다','작심삼일','소 잃고 외양간 고친다','고래 싸움에 새우 등 터진다','꿩 먹고 알 먹고','발 없는 말이 천 리 간다','내 코가 석 자','눈이 높다','귀가 얇다','발이 넓다','손이 크다','간이 크다','금사빠','월요병','지옥철 출근길','붕어빵','산타 할아버지','첫눈']
 const TELE_SEC=90;
-function teleR(g){const P=(g.order||[]).length;return P%2?P-1:P;}
+function teleR(g){const P=(g.order||[]).length;return P%2?P:P-1;}
+const teleDraw=r=>r%2===1;
 function teleE(g,b,r){const P=g.order.length;const u=g.order[((b+r)%P+P)%P];const t=(Store.players[u]||{}).tele;return t&&t.rid===g.rid&&t.e?t.e[r]:undefined;}
 function teleBy(g,b,r){const P=g.order.length;return g.order[((b+r)%P+P)%P];}
 function teleDone(g,u){const t=(Store.players[u]||{}).tele;return !!(t&&t.rid===g.rid&&t.e&&t.e[g.r]!=null);}
@@ -484,21 +487,25 @@ const PG={
    else b.appendChild(h('p',{class:'muted',text:g.cur?nameOf(g.cur)+'의 마니또는 누구일까? 큰 화면 봐줘 👀':'큰 화면 봐줘 👀'}));},
  tele(b,s,me){const g=s.tele||{};if(!g.rid){PG.wait(b,s);return;}const i=g.order.indexOf(Store.me.uid);
    if(i<0){b.appendChild(h('div',{class:'wait',text:'🎨'}));b.appendChild(h('h2',{text:'이번 판은 구경!'}));b.appendChild(h('p',{class:'muted',text:'큰 화면 봐줘 👀'}));return;}
-   if(g.stage==='reveal'){b.appendChild(h('div',{class:'wait',text:'📖'}));b.appendChild(h('h2',{text:'공개 타임!'}));b.appendChild(h('p',{class:'muted',text:'큰 화면에서 스케치북 넘기는 중 😂'}));return;}
-   const P=g.order.length,R=teleR(g),r=g.r,bk=((i-r)%P+P)%P;const mine=()=>{const t=Store.mine().tele;return t&&t.rid===g.rid?t:{rid:g.rid,e:{}};};
-   b.style.justifyContent='flex-start';b.appendChild(h('div',{class:'muted',style:{fontSize:'13px',margin:'0 0 6px'},text:'🎨 릴레이 그림 · '+(r+1)+' / '+R+' 라운드'}));
-   if(mine().e[r]!=null){b.appendChild(h('div',{class:'wait',text:'✅'}));b.appendChild(h('h2',{text:'제출 완료!'}));const left=g.order.filter(u=>!teleDone(g,u)).map(nameOf);b.appendChild(h('p',{class:'muted',text:left.length?'기다리는 중… '+left.join(', '):'다음 라운드로 넘어가는 중!'}));return;}
+   if(g.stage==='reveal'){b.appendChild(h('div',{class:'wait',text:'📖'}));b.appendChild(h('h2',{text:'공개 타임!'}));b.appendChild(h('p',{class:'muted',text:'노트북에서 스케치북 넘기는 중 😂'}));return;}
+   const P=g.order.length,R=teleR(g),r=g.r,bk=((i-r)%P+P)%P,draw=teleDraw(r);const mine=()=>{const t=Store.mine().tele;return t&&t.rid===g.rid?t:{rid:g.rid,e:{}};};
+   b.style.justifyContent='flex-start';
+   b.appendChild(h('div',{style:{width:'100%',display:'flex',justifyContent:'space-between',alignItems:'center',margin:'0 0 6px'}},h('span',{class:'chip',style:{background:draw?'#FFD6CF':'#D6ECFF',fontSize:'16px'},text:draw?'🎨 그림 차례':'✍️ 글자 차례'}),h('span',{class:'muted',style:{fontSize:'13px'},text:'📕 '+nameOf(g.order[bk])+'의 스케치북 · '+(r+1)+'/'+R+'장'})));
+   if(mine().e[r]!=null){b.appendChild(h('div',{class:'wait',text:'✅'}));b.appendChild(h('h2',{text:'넘겼어!'}));const left=g.order.filter(u=>!teleDone(g,u)).map(nameOf);b.appendChild(h('p',{class:'muted',text:left.length?'기다리는 중… '+left.join(', '):'다음 장으로 넘어가는 중!'}));return;}
    const prev=r>0?teleE(g,bk,r-1):null;const prevBy=r>0?nameOf(teleBy(g,bk,r-1)):'';
    const send=v=>{const t=mine();const e=Object.assign({},t.e,{[r]:v});Store.setMine({tele:{rid:g.rid,e}});};
-   if(r%2===0){b.appendChild(h('div',{class:'tl-prompt'},h('small',{text:r===0?'🔒 나만 보는 제시어 · 그려줘!':'✍️ '+prevBy+'의 답 · 이걸 그려줘!'}),h('b',{text:r===0?g.words[bk]:(prev||'(빈칸… 아무거나 그려! 😅)')})));
+   if(draw){b.appendChild(h('div',{class:'tl-prompt'},h('small',{text:'✍️ 앞장 '+prevBy+'의 글자 · 이걸 그려줘!'}),h('b',{text:prev||'(빈칸… 아무거나 그려! 😅)'})));
      const key=g.rid+':'+r;if(!P_local.tl||P_local.tl.key!==key){const cv=document.createElement('canvas');cv.width=400;cv.height=400;cv.className='tl-cv';P_local.tl={key,cv,strokes:[],c:'#222',w:6};teleCanvas(P_local.tl);}
      const T=P_local.tl;b.appendChild(h('div',{style:{textAlign:'right',fontSize:'13px',fontWeight:'700',width:'100%'},'data-t0':g.t0,text:'⏱'}));b.appendChild(T.cv);
      const tools=h('div',{class:'tl-tools'});const rd=()=>{tools.replaceChildren(...['#222','#D9483B','#F28C28','#F2C200','#3E8E41','#3E7BD9','#8E5BD6','#8B5A2B'].map(c=>h('button',{class:T.c===c&&T.w<20?'on':'',style:{background:c},onclick:()=>{T.c=c;if(T.w>=20)T.w=6;rd();}})),h('button',{class:T.w===3?'on':'',onclick:()=>{T.w=3;if(T.c==='#fff')T.c='#222';rd();},text:'•'}),h('button',{class:T.w===6?'on':'',onclick:()=>{T.w=6;if(T.c==='#fff')T.c='#222';rd();},text:'●'}),h('button',{class:T.c==='#fff'?'on':'',onclick:()=>{T.c='#fff';T.w=24;rd();},text:'🧽'}),h('button',{onclick:()=>{T.strokes.pop();T.redraw();},text:'↩️'}),h('button',{onclick:()=>{if(confirm('다 지울까?')){T.strokes=[];T.redraw();}},text:'🗑️'}));};rd();b.appendChild(tools);
-     b.appendChild(h('button',{class:'btn g',style:{width:'100%',fontSize:'20px',padding:'12px'},onclick:()=>{if(!T.strokes.length&&!confirm('아무것도 안 그렸는데 낼까?'))return;send(T.cv.toDataURL('image/jpeg',0.6));if(navigator.vibrate)navigator.vibrate(60);},text:'다 그렸어! 넘기기 🚀'}));}
-   else{b.appendChild(h('div',{class:'tl-prompt'},h('small',{text:'🎨 '+prevBy+'의 그림 · 이게 뭘까?'})));b.appendChild(prev?h('img',{class:'tl-img',src:prev}):h('div',{class:'tl-prompt',text:'(그림이 안 넘어왔어 😅 상상해서 아무거나!)'}));
+     b.appendChild(h('button',{class:'btn g',style:{width:'100%',fontSize:'20px',padding:'12px'},onclick:()=>{if(!T.strokes.length&&!confirm('아무것도 안 그렸는데 넘길까?'))return;send(T.cv.toDataURL('image/jpeg',0.6));if(navigator.vibrate)navigator.vibrate(60);},text:'다 그렸어! 넘기기 🚀'}));}
+   else{if(r===0)b.appendChild(h('div',{class:'tl-prompt'},h('small',{text:'📕 내 스케치북 1장'}),h('b',{text:'✍️ 문제를 내줘!'})));
+     else{b.appendChild(h('div',{class:'tl-prompt'},h('small',{text:'🎨 앞장 '+prevBy+'의 그림 · 이게 뭘까?'})));b.appendChild(prev?h('img',{class:'tl-img',src:prev}):h('div',{class:'tl-prompt',text:'(그림이 없어 😅 상상해서 아무거나!)'}));}
      if(P_local.tgKey!==g.rid+':'+r){P_local.tgKey=g.rid+':'+r;P_local.tgTxt='';}
-     const inp=h('input',{id:'tg',class:'sans',style:{marginTop:'10px'},placeholder:'정답은…?',autocomplete:'off',value:P_local.tgTxt||'',oninput:e=>{P_local.tgTxt=e.target.value;},onkeydown:e=>{if(e.key==='Enter')go();}});
-     const go=()=>{const v=inp.value.trim();if(!v){toast('뭐라도 적어줘!');return;}inp.blur();P_local.tgTxt='';send(v);};b.appendChild(inp);b.appendChild(h('button',{class:'btn g',style:{width:'100%',fontSize:'20px',marginTop:'8px',padding:'12px'},onclick:go,text:'넘기기 🚀'}));}},
+     const inp=h('input',{id:'tg',class:'sans',style:{marginTop:'10px'},placeholder:r===0?'그릴 거 아무거나! (단어·문장 OK)':'이건… ?',autocomplete:'off',value:P_local.tgTxt||'',oninput:e=>{P_local.tgTxt=e.target.value;},onkeydown:e=>{if(e.key==='Enter')go();}});
+     const go=()=>{const v=inp.value.trim();if(!v){toast('뭐라도 적어줘!');return;}inp.blur();P_local.tgTxt='';send(v);};b.appendChild(inp);
+     if(r===0)b.appendChild(h('button',{class:'btn',style:{width:'100%',marginTop:'8px'},onclick:()=>{const w=TELE_WORDS[Math.floor(Math.random()*TELE_WORDS.length)];P_local.tgTxt=w;inp.value=w;},text:'🎲 생각 안 나면 랜덤 추천'}));
+     b.appendChild(h('button',{class:'btn g',style:{width:'100%',fontSize:'20px',marginTop:'8px',padding:'12px'},onclick:go,text:'넘기기 🚀'}));}},
  free(b,s){const g=s.free||{};b.appendChild(h('div',{class:'wait',text:'🎲'}));b.appendChild(h('h2',{text:'GAME 6 · '+(g.title||'현장 게임')}));b.appendChild(h('p',{class:'muted',text:'폰 내려놓고 현장에서 집중! 🔥'}));},
  final(b){b.appendChild(h('div',{class:'wait',text:'🥁'}));b.appendChild(h('h2',{text:'최종 순위 발표 중'}));b.appendChild(h('p',{class:'muted',text:'두구두구두구…'}));},
  wheel(b){b.appendChild(h('div',{class:'wait',text:'🎡'}));b.appendChild(h('h2',{text:'1위의 돌려돌려돌림판'}));b.appendChild(h('p',{class:'muted',text:'과연 결과는?'}));}
