@@ -278,7 +278,8 @@ const SONGS_DEF=[
 ].map(([t,a,ok])=>({l:t.split('').reverse().join(''),a,ok}));
 const NORM=x=>String(x||'').toLowerCase().replace(/[\s.,!?'’"~\-—()·]/g,'');
 const SONG_PTS=[10,5,3];
-const PICK_DEF=['이 중 친구가 수배 당하면 바로 신고할 것 같은 사람은?','사이비가 말 걸면 1시간 동안 들어줄 것 같은 사람은?','옷 환불할 때 같이 가고 싶은 사람은?','3일 동안 약속 없으면 절대 안 씻을 것 같은 사람은?','좀비 사태 터지면 제일 먼저 물릴 것 같은 사람은?','무인도에 딱 한 명 데려갈 수 있다면?','길에서 연예인 보면 바로 사진 찍자고 할 것 같은 사람은?','로또 1등 되면 다음 날 바로 퇴사할 것 같은 사람은?','술자리에서 제일 먼저 "한 잔만 더"를 외칠 것 같은 사람은?','10년 뒤에도 지금이랑 똑같을 것 같은 사람은?'];
+const PICK_DEF=['이 중 친구가 수배 당하면 바로 신고할 것 같은 사람은?','사이비가 말 걸면 1시간 동안 들어줄 것 같은 사람은?','옷 환불할 때 같이 가고 싶은 사람은?','3일 동안 약속 없으면 절대 안 씻을 것 같은 사람은?','좀비 사태 터지면 제일 먼저 물릴 것 같은 사람은?','무인도에 딱 한 명 데려갈 수 있다면?','길에서 연예인 보면 바로 사진 찍자고 할 것 같은 사람은?','로또 1등 되면 다음 날 바로 퇴사할 것 같은 사람은?','술자리에서 제일 먼저 "한 잔만 더"를 외칠 것 같은 사람은?','10년 뒤에도 지금이랑 똑같을 것 같은 사람은?','마감 5분 전에 제일 극적으로 살아남을 것 같은 사람은?','몰래 연애하면 제일 먼저 들킬 것 같은 사람은?','단톡방 읽씹 1위일 것 같은 사람은?',"술 취하면 전 애인한테 \"자니…?\" 보낼 것 같은 사람은?",'갑자기 다 때려치우고 제주도 내려갈 것 같은 사람은?','아이돌 서바이벌 나가면 데뷔조까지 살아남을 것 같은 사람은?','택시 기사님이랑 30분 내내 수다 떨 것 같은 사람은?','월급날 3일 만에 통장 텅장 될 것 같은 사람은?','귀신의 집에서 제일 크게 소리 지를 것 같은 사람은?','우리 중 제일 먼저 결혼할 것 같은 사람은?'];
+const PICK_ADD=["마감 5분 전에 제일 극적으로 살아남을 것 같은 사람은?", "몰래 연애하면 제일 먼저 들킬 것 같은 사람은?", "단톡방 읽씹 1위일 것 같은 사람은?", "술 취하면 전 애인한테 \"자니…?\" 보낼 것 같은 사람은?", "갑자기 다 때려치우고 제주도 내려갈 것 같은 사람은?", "아이돌 서바이벌 나가면 데뷔조까지 살아남을 것 같은 사람은?", "택시 기사님이랑 30분 내내 수다 떨 것 같은 사람은?", "월급날 3일 만에 통장 텅장 될 것 같은 사람은?", "귀신의 집에서 제일 크게 소리 지를 것 같은 사람은?", "우리 중 제일 먼저 결혼할 것 같은 사람은?"];
 let H_local={tick:null};
 function hostRender(){const s=S();app.innerHTML='';const si=s.step||0;const st=STEPS[si]||STEPS[0];
   const top=h('div',{class:'H-top'},h('h1',{class:'title',text:'🎄 5시의 소녀들 파티'}),h('span',{class:'sp'}),
@@ -348,7 +349,7 @@ const HG={
    const grid=h('div',{class:'bgrid'});ps.slice().sort((a,b)=>(b.b.lines||0)-(a.b.lines||0)).forEach(({r,b})=>{const wi=wins.findIndex(x=>x.r.uid===r.uid);grid.appendChild(h('div',{class:'bpl'+(wi>=0?' win':'')},nameTag(r.uid),' ',h('span',{class:'lines',text:LN(b.lines||0)}),wi>=0&&wi<3?h('div',{style:{fontSize:'20px',color:'var(--red)'},text:['🥇','🥈','🥉'][wi]+' '+(wi+1)+'등!'}):null));});st.appendChild(grid);
    if(wins.length&&!g.scored)ct.appendChild(h('button',{class:'btn g',onclick:()=>{const m={};wins.slice(0,3).forEach((x,i)=>{m[x.r.uid]=[30,20,10][i];});ding();upd({scores:addScores(m),bingo:Object.assign({},g,{scored:true})});},text:'🏅 1·2·3등 점수 주기 (30/20/10)'}));
    ct.appendChild(h('button',{class:'btn y',onclick:()=>upd({bti:(s.bti||0)+1,bingo:{stage:'setup'}}),text:'🔁 다음 주제로 한 판 더'}));ct.appendChild(h('span',{class:'hint',text:'그만하려면 다음 ▶'}));},
- pick(st,ct,s){const g=s.pick||{};const cq=lsG('pp_picks',null);const qs=(cq&&cq.length)?cq:PICK_DEF;const qi=Math.min(g.qi||0,qs.length-1);const q=g.q||qs[qi];
+ pick(st,ct,s){const g=s.pick||{};const cq=lsG('pp_picks',null);const qs=(cq&&cq.length)?cq.concat(PICK_ADD.filter(x=>!cq.includes(x))):PICK_DEF;const qi=Math.min(g.qi||0,qs.length-1);const q=g.q||qs[qi];
    const editQ=()=>{const t=prompt('질문 목록 (한 줄에 하나 · | 로 구분해도 됨)\n비우면 기본 질문으로 돌아가',qs.join(' | '));if(t==null)return;const l=t.split(/\||\n/).map(x=>x.trim()).filter(Boolean);lsS('pp_picks',l.length?l:null);upd({pick:{qi:0}});};
    if(!g.rid){st.appendChild(h('div',{class:'pickq',text:'질문 '+(qi+1)+' / '+qs.length}));st.appendChild(h('div',{class:'pickq',style:{fontSize:'30px',opacity:.4},text:q}));
      ct.appendChild(h('button',{class:'btn',onclick:editQ,text:'✏️ 질문 편집·추가'}));ct.appendChild(h('button',{class:'btn',disabled:qi>=qs.length-1,onclick:()=>upd({pick:{qi:qi+1}}),text:'⏭ 건너뛰기'}));
