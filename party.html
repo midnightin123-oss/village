@@ -365,7 +365,7 @@ const HG={
    ct.appendChild(h('button',{class:'btn',onclick:editQ,text:'✏️ 질문 추가'}));ct.appendChild(h('button',{class:'btn g',disabled:qi>=qs.length-1,onclick:()=>upd({pick:{qi:qi+1}}),text:'다음 질문 →'}));ct.appendChild(h('span',{class:'hint',text:'그만하려면 다음 ▶'}));},
  tele(st,ct,s){const g=s.tele||{};
    if(!g.rid){const recent=uid=>{const p=Store.players[uid];return p&&p.on&&Date.now()-p.on<3600000;};if(!H_teleX)H_teleX={};const on=Store.roster.filter(r=>recent(r.uid)&&!H_teleX[r.uid]);const off=Store.roster.filter(r=>recent(r.uid)&&H_teleX[r.uid]);st.appendChild(h('div',{class:'intro'},h('div',{class:'no',text:'GAME 5'}),h('div',{class:'ic',text:'🎨'}),h('h2',{text:'릴레이 그림'}),h('p',{class:'muted',style:{fontSize:'18px'},text:'지금 접속한 소녀들끼리 스케치북 '+on.length+'권이 돌아가!'}),h('div',{class:'row',style:{justifyContent:'center',marginTop:'10px'}},on.map(r=>h('span',{style:{cursor:'pointer'},onclick:()=>{H_teleX[r.uid]=1;hostRender();}},nameTag(r.uid))).concat(off.map(r=>h('span',{style:{cursor:'pointer',opacity:.35,textDecoration:'line-through'},onclick:()=>{delete H_teleX[r.uid];hostRender();}},nameTag(r.uid))))),h('p',{class:'muted',style:{fontSize:'13px'},text:'이름 누르면 이번 판 빼기/넣기 · 시작 전에 다들 폰 게임 화면 켜두기!'}),on.length<3?h('p',{style:{color:'var(--red)',fontWeight:'700'},text:'⚠️ 3명 이상 접속해야 재밌어 (지금 '+on.length+'명)'}):null));
-     ct.appendChild(h('button',{class:'btn g',style:{fontSize:'18px'},disabled:on.length<2,onclick:()=>{ding();const order=on.map(r=>r.uid);upd({tele:{rid:Date.now(),tv:TELE_V,order,r:0,stage:'play',t0:Date.now()}});},text:'✍️ 스케치북 나눠주기 (시작)'}));return;}
+     ct.appendChild(h('button',{class:'btn g',style:{fontSize:'18px'},disabled:on.length<2,onclick:()=>{ding();const order=on.map(r=>r.uid);upd({tele:{rid:Date.now(),tv:TELE_V,order,R:order.length%2?order.length:order.length-1,r:0,stage:'play',t0:Date.now()}});},text:'✍️ 스케치북 나눠주기 (시작)'}));return;}
    const R=teleR(g),P=g.order.length;
    if(g.stage==='play'){const draw=teleDraw(g.r);st.appendChild(h('h2',{class:'stage-h',text:'📒 '+(g.r+1)+'번째 장 / 총 '+R+'장'}));
      st.appendChild(h('div',{class:'big',style:{fontSize:'64px'},text:g.r===0?'✍️ 문제 내는 중…':draw?'🎨 그림 차례!':'✍️ 글자 차례!'}));
@@ -429,7 +429,7 @@ const TELE_WORDS=['돼지 저금통','카우치 포테이토','브레인 프리�
 const TELE_SEC=90;
 // 짝수 인원: 주인이 문제 쓰고 자기가 첫 그림까지 → 나머지가 번갈아 → 마지막은 항상 글자 (진짜 텔레스트레이션 룰)
 const TELE_V=3;
-function teleR(g){const P=(g.order||[]).length;return P%2?P:P-1;}
+function teleR(g){if(g.R)return g.R;const P=(g.order||[]).length;return P%2?P:P-1;}
 function teleSh(g,r){return r;}
 function teleBook(g,i,r){const P=g.order.length;return ((i-teleSh(g,r))%P+P)%P;}
 const teleDraw=r=>r%2===1;
